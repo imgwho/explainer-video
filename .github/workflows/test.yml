@@ -1,0 +1,22 @@
+name: 三系统测试
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/video.py setup --no-voice
+      - run: python scripts/video.py init demo
+      - run: python scripts/video.py voice demo --silent
+      - run: python scripts/video.py preview demo
+      - run: python scripts/video.py render demo

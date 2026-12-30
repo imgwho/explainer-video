@@ -1,0 +1,63 @@
+"""路径、组件查找与配置合并。"""
+import os, sys, json, functools, importlib.util
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+CACHE = Path(os.environ['EXPLAINER_CACHE'])
+USER = Path(os.environ.get('EXPLAINER_HOME') or Path.home() / '.explainer-video').expanduser()
+SIZES = {'landscape': (1920, 1080), 'portrait': (1080, 1920), 'card': (1080, 1440)}
+# 组件种类 → 文件形式（按顺序查找；'' 表示文件夹）
+KINDS = {'brand': [''], 'theme': ['.css'], 'font': [''], 'frame': ['.js'], 'captions': ['.js'], 'voice': ['.py'],
+         'music': ['.py', '.mp3', '.wav', '.m4a', '.ogg', '.flac'], 'sfx': ['.py', ''], 'elements': ['.js']}
+DEFAULTS = dict(size='landscape', brand='none', theme='paper', font='noto', frame='card', captions='plain', voice={'engine': 'kokoro'},
+                music='soft', sfx='soft', music_db=-41, gap=.27, colors={}, title='')
+
+class Fail(Exception): pass
+def die(m): raise Fail(m)
+def read_json(p):
+    try: return json.loads(Path(p).read_text(encoding='utf-8-sig'))
+    except FileNotFoundError: die(f'找不到 {p}')
+    except json.JSONDecodeError as e: die(f'{p} 不是合法的 JSON：第 {e.lineno} 行，{e.msg}')
+def write_json(p, d): Path(p).write_text(json.dumps(d, ensure_ascii=False), encoding='utf-8')
+
+def bases(P=None): return ([Path(P) / 'components'] if P else []) + [USER / 'components', ROOT / 'components']
+def find(kind, name, P=None):
+    """项目 > 个人（~/.explainer-video）> 自带"""
+    if not isinstance(name, str) or not name or '/' in name or '\\' in name or name.startswith('.'): die(f'{kind} 组件名无效：{name}')
+    for b in bases(P):
+        for ext in KINDS[kind]:
+            f = b / kind / (name + ext)
+            if (f.is_dir() if ext == '' else f.is_file()): return f
+    die(f"没有名为 {name} 的 {kind} 组件，现有：{'、'.join(sorted(listing(kind, P)))}")
+def listing(kind, P=None):
+    out = {}
+    for b, src in zip(bases(P), (['项目'] if P else []) + ['个人', '自带']):
+        d = b / kind
+        if not d.is_dir(): continue
+        for f in sorted(d.iterdir()):
+            if f.name.startswith(('.', '_')): continue
+            n = f.name if f.is_dir() else f.stem
+            if ('' if f.is_dir() else f.suffix.lower()) in KINDS[kind]: out.setdefault(n, (src, f))
+    return out
+@functools.lru_cache(None)
+def plugin(path):
+    s = importlib.util.spec_from_file_location('comp_' + path.stem, path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+
+def config(P):
+    """自带默认 < 个人 defaults.json < 项目 script.json"""
+    s = dict(DEFAULTS); u = USER / 'defaults.json'
+    layers = ([read_json(u)] if u.exists() else []) + [read_json(Path(P) / 'script.json')]
+    for l in layers:
+        v = l.pop('voice', None)
+        if v is not None:
+            v = {'speaker': v} if isinstance(v, int) else {'engine': v} if isinstance(v, str) else v
+            s['voice'] = v if v.get('engine', s['voice']['engine']) != s['voice']['engine'] else {**s['voice'], **v}
+        s.update(l)
+    if s['captions'] is False: s['captions'] = 'none'
+    if s['captions'] is True: s['captions'] = 'plain'
+    if s['size'] not in SIZES: die(f"size 只能是 {'、'.join(SIZES)}")
+    for k in ('theme', 'font', 'frame', 'captions'): find(k, s[k], P)   # 名称写错时尽早报错
+    find('voice', s['voice']['engine'], P)
+    b = find('brand', s['brand'], P); f = b / 'brand.json'; s['_brand'] = read_json(f) if f.exists() else {}
+    sig = s['_brand'].get('signature')
+    if sig and not (b / sig).is_file(): die(f'签名文件不存在：{b / sig}')
+    return s

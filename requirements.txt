@@ -1,0 +1,9 @@
+sherpa-onnx
+soundfile
+numpy
+scipy
+pillow
+imageio-ffmpeg
+pypinyin
+playwright
+certifi

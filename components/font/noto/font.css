@@ -1,0 +1,6 @@
+/* --serif 用于大标题和方框，--sans 用于其余文字。换字体见 references/components.md */
+@import "/_n/@fontsource/noto-serif-sc/700.css";
+@import "/_n/@fontsource/noto-sans-sc/400.css";
+@import "/_n/@fontsource/noto-sans-sc/500.css";
+@import "/_n/@fontsource/noto-sans-sc/700.css";
+:root{--serif:"Noto Serif SC";--sans:"Noto Sans SC"}

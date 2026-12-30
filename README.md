@@ -1,1 +1,58 @@
 # explainer-video
+
+把文章、笔记或一个问题，做成带配音、字幕、动效和配乐的科普视频。这是一个给 AI 用的 skill：AI 负责判断讲什么、怎么讲、配什么动作；引擎负责配音、对时、排版、检查和渲染。
+
+Windows、macOS、Linux 通用，只需要 [Python](https://www.python.org/downloads/) 3.9 以上（推荐 3.10–3.13）。
+
+## 安装
+把整个文件夹放进 AI 工具的 skill 目录，例如 Claude Code 的 `~/.claude/skills/explainer-video`。其他能运行命令的 AI，让它先读 `SKILL.md` 即可。
+
+```bash
+git clone https://github.com/imgwho/explainer-video.git ~/.claude/skills/explainer-video
+```
+
+然后对 AI 说：
+
+> 用 explainer-video，把这篇文章做成 2 分钟的科普视频。
+
+首次使用会自动下载约 500MB（配音模型、字体、必要时含浏览器），放在独立的缓存目录，不改动系统环境。
+
+## 自己动手
+macOS、Linux 把 `python` 换成 `python3`。
+
+```bash
+python scripts/video.py init demo --example
+python scripts/video.py voice demo
+python scripts/video.py preview demo
+python scripts/video.py render demo
+```
+
+## 换成自己的签名和风格
+```bash
+python scripts/video.py customize brand/example me
+```
+换掉生成的文件夹里的 `signature.svg`，再新建 `~/.explainer-video/defaults.json`，写入 `{"brand": "me"}`。配色、字体、边框、字幕、配音、配乐、音效、图形元素都能这样换，见 [references/components.md](references/components.md)。
+
+## 目录
+| 路径 | 内容 |
+|---|---|
+| `SKILL.md` | 给 AI 的工作流程 |
+| `references/` | 讲述方法、动效对照表、函数手册、组件说明 |
+| `components/` | 可替换的部分 |
+| `engine/` | 动画引擎和自动检查 |
+| `scripts/` | 命令行工具 |
+| `examples/qrcode/` | 完整示例 |
+
+## 网络不好时
+| 环境变量 | 作用 |
+|---|---|
+| `PIP_INDEX_URL` | Python 依赖的镜像 |
+| `EXPLAINER_GITHUB_MIRROR` | 配音模型的 GitHub 加速地址前缀 |
+| `EXPLAINER_BROWSER` | 指定已有的 Chrome 或 Edge 程序路径 |
+| `EXPLAINER_CACHE` | 改变缓存位置 |
+
+## 在三个系统上测试
+仓库的 Actions 页面里有 “三系统测试”，手动点运行，会在 Windows、macOS、Linux 上各生成一条几秒的无声短片。
+
+## 第三方组件
+运行时会下载 GSAP、Noto 思源字体、sherpa-onnx、Kokoro 和 SenseVoice 模型、Playwright 等，它们各有自己的许可证，本仓库不包含这些文件。
