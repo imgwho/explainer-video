@@ -1,5 +1,5 @@
 // 科普视频引擎。场景代码只用这里的函数，坐标一律是“中心点”。说明见 references/api.md
-const $=i=>document.getElementById(i),sfx=[];let D,tl,cur,W,H,S,portrait,K,scenes={},IM={},timesUsed=[],SIG=null,FRAME,CAPS,frameDef,capDef,TRANS={},trans,sceneT,kept={},cams=[];
+const $=i=>document.getElementById(i),sfx=[];let D,tl,cur,W,H,S,portrait,K,scenes={},IM={},timesUsed=[],SIG=null,FRAME,CAPS,frameDef,capDef,TRANS={},trans,sceneT,kept={},cams=[],GEO={},ZONES=[];
 const defineFrame=f=>{frameDef=f},defineCaptions=c=>{capDef=c},defineTransition=(n,f)=>{TRANS[n]=f};
 const arr=x=>(Array.isArray(x)?x.flat(9):[x]).filter(Boolean);
 const snd=(t,k)=>{if(k)sfx.push([+t.toFixed(3),k])};
@@ -18,8 +18,8 @@ function text(s,{x=S.cx,y=S.cy,size=48,max=S.w,serif=false,color:c,weight,align}
  if(align=='left'){e.style.left=x+'px';e.b.x=x+e.b.w/2}return e}
 const title=(s,o={})=>text(s,{size:portrait?76:92,serif:true,...o});
 function pill(s,{x=S.cx,y=S.cy,color:c='warm',size=32}={}){return place(mk('tx pl '+color(c),s,{fontSize:size+'px',...(color(c)?{}:{background:'var(--card)'})}),x,y)}
-function box(s,{x=S.cx,y=S.cy,w=300,h=150,color:c,size=42,sub,dashed,serif=true,bold=true}={}){
- const e=mk('bx tx '+(dashed?'dash ':color(c)+' ')+(serif?'serif':''),'',{width:w+'px',height:h+'px',fontSize:size+'px',fontWeight:bold?700:500});const i=document.createElement('div');i.innerHTML=s+(sub?`<div class=sub>${sub}</div>`:'');e.append(i);
+function box(s,{x=S.cx,y=S.cy,w=300,h=150,color:c,size=42,sub,dashed,serif=true,bold=true,wrap}={}){
+ const e=mk('bx tx '+(dashed?'dash ':color(c)+' ')+(serif?'serif':''),'',{width:w+'px',height:h+'px',fontSize:size+'px',fontWeight:bold?700:500});const i=document.createElement('div');i.innerHTML=s+(sub?`<div class=sub>${sub}</div>`:'');e.append(i);if(wrap)Object.assign(i.style,{whiteSpace:'normal',width:w-90+'px'});
  let z=size;while(z>18&&(i.offsetWidth>w-32||i.offsetHeight>h-16)){z--;e.style.fontSize=z+'px'}return place(e,x,y)}
 function image(n,{x=S.cx,y=S.cy,w,h,shadow=true}={}){const m=IM[n];if(!m)throw Error(`image(): assets/ 里没有 ${n}，现有：${Object.keys(IM).join('、')||'空'}`);const r=m.naturalWidth/m.naturalHeight||1;if(!w&&!h)w=S.w*.5;if(w&&h){if(w/h>r)w=h*r;else h=w/r}else if(w)h=w/r;else w=h*r;
  const e=document.createElement('img');e.src=m.src;e.className='o '+(shadow?'img':'');e.style.width=w+'px';e.style.height=h+'px';cur.append(e);return place(e,x,y)}
@@ -54,7 +54,7 @@ function bars(data,{x=S.cx,y=S.cy,w=S.w*.7,h=S.h*.75,max}={}){const m=max||Math.
  return{bars:bs,labels:data.map((d,i)=>text(d.label,{x:c[i].x,y:base+36,size:32,max:c[i].w+w*.4/data.length})),values:data.map((d,i)=>text(d.show??d.value,{x:c[i].x,y:bs[i].b.y-bs[i].b.h/2-34,size:40,weight:700})),axis:arrow(x-w/2-20,base,x+w/2+20,base,{head:false})}}
 // 点阵/散点：points=[[x,y],…]
 const dots=(p,{r=14,color:c='warm'}={})=>p.map(([x,y])=>place(mk('bx '+color(c),'',{width:2*r+'px',height:2*r+'px',borderRadius:'50%',borderWidth:'3px'}),x,y));
-let sd=7;const rand=()=>(sd=(sd*16807)%2147483647)/2147483647,gauss=()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(6.2832*rand());
+let sd=7;const reseed=s=>{sd=7;for(const c of s)sd=(sd*31+c.charCodeAt(0))%2147483646+1};const rand=()=>(sd=(sd*16807)%2147483647)/2147483647,gauss=()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(6.2832*rand());
 // ---- 动效：el 可为数组；gap=依次出现的间隔秒数；sound=false 静音
 const each=(e,t,g,f)=>{if(!(t>=0))throw Error('动效时间无效，请用 at(...)');arr(e).forEach((x,i)=>f(x,t+i*g));return e};
 const use=t=>timesUsed.push(t);
@@ -79,24 +79,36 @@ const clear=(t,{keep=[]}={})=>{const k=arr(keep);out([...cur.children].filter(e=
 // ---- 镜头与转场
 // 推近某个元素（或它的局部 region），再用 unfocus 拉回。放大倍数会自动限制在装得下的范围
 const camEnd=t=>{const c=cams[cams.length-1];if(c&&c[2]==cur&&c[1]>t)c[1]=t};
+let cam={x:0,y:0};
 function focus(e,t,{scale=1.8,region=[0,0,1,1],dur=.8}={}){const b=e.b,x=b.x-b.w/2+b.w*(region[0]+region[2]/2),y=b.y-b.h/2+b.h*(region[1]+region[3]/2),k=Math.min(scale,S.w*.96/(b.w*region[2]),S.h*.96/(b.h*region[3]));
  use(t);snd(t,'swish');camEnd(t);cams.push([t,1e9,cur]);const m=`linear-gradient(#000 ${S.capY-70}px,transparent ${S.capY-8}px)`;cur.parentElement.style.maskImage=m;
  tl.to(cur,{scale:k,x:(S.cx-x)*k,y:(S.cy-y)*k,duration:dur,ease:'power3.inOut'},t);return e}
-const unfocus=(t,{dur=.7}={})=>{use(t);camEnd(t+dur);tl.to(cur,{scale:1,x:0,y:0,duration:dur,ease:'power3.inOut'},t)};
+const unfocus=(t,{dur=.7}={})=>{use(t);camEnd(t+dur);tl.to(cur,{scale:1,...cam,duration:dur,ease:'power3.inOut'},t)};
+// 场内长镜头：stage(1,()=>{…}) 在隔壁一屏布置内容，panTo(1,t) 把镜头移过去（横屏向右，竖屏向下）
+const shift=i=>portrait?{x:0,y:-i*H}:{x:-i*W,y:0};
+function stage(i,fn){const s=S,d=shift(i);S={...s,x:s.x-d.x,cx:s.cx-d.x,y:s.y-d.y,cy:s.cy-d.y};try{return fn()}finally{S=s}}
+function panTo(i,t,{dur=.9}={}){use(t);snd(t,'swish');camEnd(t);cams.push([t,t+dur,cur]);cam=shift(i);tl.to(cur,{scale:1,...cam,duration:dur,ease:'power3.inOut'},t)}
 // 随转场一起进来的元素：场景一开始就在画面上，不再单独入场
 const here=e=>each(e,sceneT,0,x=>{use(sceneT);tl.fromTo(x,{autoAlpha:1},{autoAlpha:1,duration:.01},sceneT)});
 // 本场景怎么进来：transition('push'|'whip'|'wipe'|'fade',{…})；不写就用 script.json 的 transition
 const transition=(n,o={})=>{if(!TRANS[n])throw Error(`没有名为 ${n} 的转场，现有：${Object.keys(TRANS).join('、')}`);trans=[n,o]};
 // 带着元素过场：上一场 keep('名字',元素)，下一场 carry('名字',新元素)，看起来就是同一个东西移过来、变了大小
 const keep=(n,e)=>{kept[n]={e,sc:cur};return e};
-function carry(n,e,{t=sceneT,dur=.75}={}){const k=kept[n];if(!k)throw Error(`carry(): 前面的场景没有 keep('${n}')`);if(k.sc!=prevSc)throw Error(`carry(): 「${n}」要在紧挨着的上一场里 keep`);
- trans=['carry',{}];k.used=1;tl.seek(sceneT-.001,false);const r=k.e.getBoundingClientRect(),o=+getComputedStyle(k.e).opacity;tl.seek(0,false);if(o<.5||!r.width)throw Error(`carry(): 「${n}」在上一场结束前已经消失，没法带过来`);
+function lastRect(n,who){const k=kept[n];if(!k)throw Error(`${who}: 前面的场景没有 keep('${n}')`);if(k.sc!=prevSc)throw Error(`${who}: 「${n}」要在紧挨着的上一场里 keep`);
+ tl.seek(sceneT-.001,false);const q=k.e.isSvg?k.e.querySelector('svg>*:only-child')||k.e.querySelector('svg'):k.e,r=q.getBoundingClientRect(),o=+getComputedStyle(k.e).opacity;tl.seek(0,false);if(o<.5||!r.width)throw Error(`${who}: 「${n}」在上一场结束前已经消失，没法带过来`);return r}
+// 变形过场：旧方框的形状、颜色连续变成新方框，长宽比可以不同。只用于 box / pill / image 这类块状元素
+function morph(n,e,{t=sceneT,dur=.8}={}){const r=lastRect(n,'morph()'),k=kept[n];if(k.e.isSvg||e.isSvg)throw Error('morph() 只能用于 box、pill、image，线条图形请用 carry');trans=['carry',{}];k.used=1;use(sceneT);
+ const c=getComputedStyle(k.e),d=getComputedStyle(e),st=(s,x,y,w,h)=>({left:x,top:y,width:w,height:h,backgroundColor:s.backgroundColor,borderRadius:Math.min(parseFloat(s.borderTopLeftRadius)||0,h/2)+'px',borderColor:s.borderTopColor}),g=mk('','',{border:'3.5px solid',overflow:'hidden'}),b=e.b,s=r.width/k.e.offsetWidth;g._ghost=1;cur.insertBefore(g,e);
+ const old=k.e.cloneNode(true);Object.assign(old.style,{left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${s})`,visibility:'inherit',opacity:1,background:'none',borderColor:'transparent',boxShadow:'none'});g.append(old);
+ tl.fromTo(g,{autoAlpha:1,...st(c,r.x,r.y,r.width,r.height)},{...st(d,b.x-b.w/2,b.y-b.h/2,b.w,b.h),duration:dur,ease:'power3.inOut'},t);tl.fromTo(old,{opacity:1},{opacity:0,duration:dur*.35},t);
+ tl.fromTo(e,{autoAlpha:0},{autoAlpha:1,duration:.22},t+dur-.2);tl.set(g,{autoAlpha:0},t+dur+.02);return e}
+function carry(n,e,{t=sceneT,dur=.75}={}){const r=lastRect(n,'carry()'),k=kept[n];trans=['carry',{}];k.used=1;
  const b=e.b,f={x:r.x+r.width/2-b.x,y:r.y+r.height/2-b.y,scaleX:r.width/b.w,scaleY:r.height/b.h};use(sceneT);tl.fromTo(e,{autoAlpha:1,...f},{autoAlpha:1,x:0,y:0,scaleX:1,scaleY:1,duration:dur,ease:'power3.inOut'},t);return e}
 let prevSc;
-function boundary(from,to,t){const[n,o]=trans,F=from.parentElement,T=to.parentElement;
+function boundary(from,to,t){const[n,o]=trans,F=from.parentElement,T=to.parentElement;let linger=0;
  if(n=='carry'){const ks=Object.values(kept).filter(k=>k.used&&k.sc==from).map(k=>k.e);tl.to([...from.children].filter(e=>!ks.includes(e)&&!e._out),{opacity:0,duration:.28},t-.28)}
- else TRANS[n]({tl,from:F,to:T,t,W,H,S,opt:o,layer:st=>{const e=document.createElement('div');Object.assign(e.style,{position:'absolute',inset:0,zIndex:9,visibility:'hidden',...st});$('root').append(e);return e}});
- tl.set(F,{visibility:'hidden'},t)}
+ else linger=TRANS[n]({rectOf:m=>m?lastRect(m,`transition('${n}')`):{x:S.cx-W*.15,y:S.cy-H*.15,width:W*.3,height:H*.3},tl,from:F,to:T,t,W,H,S,opt:o,layer:st=>{const e=document.createElement('div');Object.assign(e.style,{position:'absolute',inset:0,zIndex:9,visibility:'hidden',...st});$('root').append(e);return e}});
+ if(typeof linger!='number')linger=0;tl.set(F,{visibility:'hidden'},t+linger)}
 // ---- 启动：载入组件，再载入场景
 const sigNode=h=>{const e=document.createElement('img');e.src=SIG.src;e.style.height=h+'px';e.style.width=h*SIG.naturalWidth/SIG.naturalHeight+'px';if(D.brand.invert_on_dark&&getComputedStyle(document.documentElement).getPropertyValue('--scheme').trim()=='dark')e.style.filter='invert(1)';return e};
 (async()=>{const tag=(n,a)=>new Promise((ok,no)=>{const e=document.createElement(n);Object.assign(e,a);e.onload=ok;e.onerror=()=>no(Error('载入失败：'+(a.src||a.href)));document.head.append(e)});
@@ -104,13 +116,14 @@ const css=u=>tag('link',{rel:'stylesheet',href:u}),js=u=>tag('script',{src:u}),J
  D=await J('/build/time.json');W=D.W;H=D.H;portrait=H>W;tl=gsap.timeline({paused:true});const enc=encodeURIComponent;
  document.body.style.width=W+'px';document.body.style.height=H+'px';
  await css(`/_c/font/${enc(D.font)}/font.css`);await css(`/_c/theme/${enc(D.theme)}.css`);for(const k in D.colors)document.documentElement.style.setProperty('--'+k,D.colors[k]);
- const src=await(await fetch('/scenes.js')).text(),all=src+D.title+(D.brand.label||'')+(D.brand.outro?.text||'')+D.caps.map(c=>c[2]).join('')+D.scenes.map(s=>s.name).join('')+'0123456789.%',rs=getComputedStyle(document.documentElement);
+ const src=await(await fetch('/scenes.js')).text(),comp=(await Promise.all((await J('/elements.json')).map(async n=>(await fetch(`/_c/elements/${enc(n)}.js`)).text()))).join('').replace(/^\s*\/\/.*$/gm,''),all=src+comp+D.title+(D.brand.label||'')+(D.brand.outro?.text||'')+D.caps.map(c=>c[2]).join('')+D.scenes.map(s=>s.name).join('')+'0123456789.%',rs=getComputedStyle(document.documentElement);
  await Promise.all([[700,'--serif'],[400,'--sans'],[500,'--sans'],[700,'--sans']].map(([w,v])=>document.fonts.load(`${w} 40px ${rs.getPropertyValue(v)}`,all)));
  const pic=async(u,n)=>{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('图片打不开：'+n)});return i};
  for(const n of await J('/assets.json'))IM[n]=await pic('/assets/'+enc(n),n);
+ for(const n of await J('/geo.json'))GEO[n]=await J('/assets/'+enc(n));
  if(D.brand.signature)SIG=await pic(`/_c/brand/${enc(D.brand.name)}/${D.brand.signature.split('/').map(enc).join('/')}`,'签名 '+D.brand.signature);
  await js(`/_c/frame/${enc(D.frame)}.js`);await js(`/_c/captions/${enc(D.captions)}.js`);CAPS=capDef;
- FRAME=frameDef({W,H,portrait,brand:D.brand,title:D.title,total:D.total,signature:h=>SIG?sigNode(h):null,el:(n,st)=>{const e=document.createElement(n);Object.assign(e.style,st);$('frame').append(e);return e}});
+ FRAME=frameDef({W,H,portrait,brand:D.brand,title:D.title,total:D.total,inset:D.inset||null,signature:h=>SIG?sigNode(h):null,el:(n,st)=>{const e=document.createElement(n);Object.assign(e.style,st);$('frame').append(e);return e}});
  S={...FRAME.safe};S.cx=S.x+S.w/2;S.cy=S.y+S.h/2;S.capY=FRAME.caption.y;FRAME.init?.(tl);
  for(const n of await J('/elements.json'))await js(`/_c/elements/${enc(n)}.js`);
  for(const n of await J('/transitions.json'))await js(`/_c/transition/${enc(n)}.js`);
@@ -118,7 +131,7 @@ const css=u=>tag('link',{rel:'stylesheet',href:u}),js=u=>tag('script',{src:u}),J
  const O=D.brand.outro,mkScene=id=>{cur=document.createElement('div');cur.className='sc';cur.id='sc-'+id;cur.style.transformOrigin=`${S.cx}px ${S.cy}px`;const w=document.createElement('div');w.className='tr';w.style.transformOrigin=cur.style.transformOrigin;w.append(cur);$('root').append(w)};
  $('root').style.clipPath=`inset(${FRAME.bounds.t}px ${W-FRAME.bounds.r}px ${H-FRAME.bounds.b}px ${FRAME.bounds.l}px)`;if(!TRANS[D.transition])throw Error(`script.json 的 transition 写错：${D.transition}，可选 ${Object.keys(TRANS).join('、')}`);
  D.scenes.forEach((s,i)=>{if(!scenes[s.id])throw Error(`scenes.js 缺少 scene('${s.id}')`);prevSc=cur;mkScene(s.id);const a=i?at(s.id+'1')-.3:0,n=D.scenes[i+1],b=n?at(n.id+'1')-.3:O?D.body:0;
-  trans=[D.transition,{}];sceneT=a;tl.set(cur.parentElement,{visibility:'visible'},a);FRAME.chapter?.(s.name,a,tl);if(i)snd(a,'swish');const u=timesUsed.length;scenes[s.id]();
+  trans=[D.transition,{}];sceneT=a;cam={x:0,y:0};reseed(s.id);tl.set(cur.parentElement,{visibility:'visible'},a);FRAME.chapter?.(s.name,a,tl);if(i)snd(a,'swish');const u=timesUsed.length;scenes[s.id]();
   timesUsed.slice(u).forEach(t=>{if(t<a-.01||(b&&t>b))throw Error(`场景 ${s.id}：有动效发生在 ${t.toFixed(1)}s，不在本场景 ${a.toFixed(1)}–${(b||D.total).toFixed(1)}s 内`)});
   if(i)boundary(prevSc,cur,a);[...cur.children].forEach(e=>{if(!gsap.getTweensOf(e).length&&!e._h)e.idle=1});});
  if(O){prevSc=cur;mkScene('outro');trans=['fade',{}];tl.set(cur.parentElement,{visibility:'visible'},D.body);boundary(prevSc,cur,D.body);FRAME.chapter?.('',D.body,tl);const g=signature({y:S.cy-(O.text?70:0),h:O.height||150});if(g)up(g,D.body+.1);if(O.text)up(text(O.text,{y:SIG?S.cy+90:S.cy,size:52,serif:true}),D.body+.35)}

@@ -5,11 +5,14 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path(os.environ['EXPLAINER_CACHE'])
 USER = Path(os.environ.get('EXPLAINER_HOME') or Path.home() / '.explainer-video').expanduser()
 SIZES = {'landscape': (1920, 1080), 'portrait': (1080, 1920), 'card': (1080, 1440)}
+# 竖屏平台界面大致会挡住的区域（1080×1920，按常见界面估算，各版本略有出入）：顶部栏、右侧按钮列、底部文案
+PLATFORMS = {'none': None, 'douyin': dict(inset=dict(t=150, r=140, b=370),
+             zones=[dict(x=0, y=0, w=1080, h=150), dict(x=940, y=820, w=140, h=730), dict(x=0, y=1550, w=1080, h=370)])}
 # 组件种类 → 文件形式（按顺序查找；'' 表示文件夹）
 KINDS = {'brand': [''], 'theme': ['.css'], 'font': [''], 'frame': ['.js'], 'captions': ['.js'], 'voice': ['.py'],
          'music': ['.py', '.mp3', '.wav', '.m4a', '.ogg', '.flac'], 'sfx': ['.py', ''], 'elements': ['.js'], 'transition': ['.js']}
 DEFAULTS = dict(size='landscape', brand='none', theme='paper', font='noto', frame='card', captions='plain', transition='push', voice={'engine': 'kokoro'},
-                music='soft', sfx='soft', music_db=-41, gap=.27, colors={}, title='')
+                music='soft', sfx='soft', music_db=-41, gap=.27, colors={}, title='', platform=None)
 
 class Fail(Exception): pass
 def die(m): raise Fail(m)
@@ -55,6 +58,9 @@ def config(P):
     if s['captions'] is False: s['captions'] = 'none'
     if s['captions'] is True: s['captions'] = 'plain'
     if s['size'] not in SIZES: die(f"size 只能是 {'、'.join(SIZES)}")
+    if s['platform'] is None: s['platform'] = 'douyin' if s['size'] == 'portrait' else 'none'
+    if s['platform'] not in PLATFORMS: die(f"platform 只能是 {'、'.join(PLATFORMS)}")
+    if s['size'] != 'portrait': s['platform'] = 'none'
     for k in ('theme', 'font', 'frame', 'captions'): find(k, s[k], P)   # 名称写错时尽早报错
     find('voice', s['voice']['engine'], P)
     b = find('brand', s['brand'], P); f = b / 'brand.json'; s['_brand'] = read_json(f) if f.exists() else {}

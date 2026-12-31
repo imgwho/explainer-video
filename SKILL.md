@@ -39,7 +39,15 @@ python SKILL/scripts/video.py components P
   ]
 }
 ```
-第 a 场的第 2 句，编号就是 `a2`。可选项见 `references/api.md` 末尾。
+第 a 场的第 2 句，编号就是 `a2`。
+
+同时写事实清单 `P/facts.json`：片中每个数字、人名、日期、引语各一条。
+```json
+[{"claim": "30% 的……", "source": "用户原文 / 网址 / 用户口述 / 示意 / 常识", "ok": false}]
+```
+source 要如实写；查不到出处就改台词，不要编一个。`ok` 只在用户亲自核对后才改成 true。`python SKILL/scripts/video.py facts P` 会列出漏掉的数字（它只认得出数字，人名和引语要你自己检查）。交付时把待核对的条目告诉用户。
+
+可选项见 `references/api.md` 末尾。
 
 ```bash
 python SKILL/scripts/video.py voice P
@@ -57,7 +65,7 @@ scene('a', () => {
   clear(at('a2'));                     // 第二句开始前清场
 });
 ```
-场景之间想好怎么过（`carry` / `transition`），对比、时间线、趋势、讲截图、拆结构优先用成品画面，并给全片设计至少一个记忆点。
+场景之间想好怎么过（`carry` / `transition`），先查 `references/api.md` 的“成品画面”表，合适就优先用，并给全片设计至少一个记忆点。
 
 每个场景先在注释里写一句“这一幕要让人看懂什么”，再写代码。画面演示台词的意思，不要把字幕原样再写一遍大字。
 
@@ -66,18 +74,19 @@ scene('a', () => {
 python SKILL/scripts/video.py check P
 python SKILL/scripts/video.py preview P
 ```
-- `check` 查出界、压字幕、文字重叠、空画面、画面久不动。“必须修”全部修掉，“建议看”逐条判断。
+- `check` 查出界、压字幕、文字重叠、空画面、画面久不动、文字来不及读、竖屏被平台按钮挡住。“必须修”全部修掉，“建议看”逐条判断。
 - `preview` 生成 `build/preview*.jpg`。能看图就一定逐张看，检查器看不出的问题包括：图文不符、构图偏得难看、图片裁掉了关键部分、箭头指错。`preview P --at 12.5,13` 可看指定时刻。
 - 看不了图时，把每句台词对应的画面用文字复述一遍，核对是否讲得通，并在交付时说明画面没有经过肉眼检查。
 
 通常要改 2–3 轮。引擎报错会指出场景和原因。
 
-### 6. 核对读音并渲染
+### 6. 样片、核对读音、渲染
 ```bash
+python SKILL/scripts/video.py sample P
 python SKILL/scripts/video.py asr P
 python SKILL/scripts/video.py render P
 ```
-`asr` 用语音识别反查读错的字（首次再下载约 160MB，可跳过）。`render` 会先自动检查，再输出 `P/标题.mp4` 和同名 `.srt`。渲染可能要几分钟，放后台运行更稳妥。
+`sample` 只出前 30 秒（`--seconds 20` 可改）。片子超过 1 分钟且用户在场时，先发样片确认声音和风格，再做整片；用户说过直接做完就跳过。`asr` 用语音识别反查读错的字（首次再下载约 160MB，可跳过）。`render` 会先自动检查，再输出 `P/标题.mp4` 和同名 `.srt`。第一次可能要几分钟，放后台更稳妥；之后只重画改过的场景和它前后相邻的场景。怀疑画面没更新时加 `--fresh` 全部重画。
 
 ### 7. 交付
 把 MP4 发给用户，并简短说明：片子的讲述结构、你替他做的取舍、需要他确认的地方（没核实的事实、素材版权、示意画面）。如果你听不了声音，就直说语气和配乐需要他听一遍。

@@ -1,0 +1,10 @@
+// 成品画面·占比图：100 个小人里有几个。比饼图更有感觉
+// people(37, {label:'…', source}).play({show:t, count:t, dur:1.2})
+function people(n, { total = 100, per = portrait ? 10 : 20, color: c = 'accent', label, fmt = v => Math.round(v), unit = `/ ${total}`, source } = {}) {
+  const rowsN = Math.ceil(total / per), gw = portrait ? S.w * .92 : S.w * .64, gh = portrait ? S.h * .6 : S.h * .8, u = Math.min(gw / per, gh / rowsN / 1.9), x0 = (portrait ? S.cx : S.x + gw / 2 + 10) - u * per / 2, y0 = (portrait ? S.y + gh / 2 + 10 : S.cy) - u * 1.9 * rowsN / 2;
+  const man = i => { const x = x0 + (i % per + .5) * u, y = y0 + (Math.floor(i / per) + .5) * u * 1.9, r = u * .2; return `<g><circle cx=${x} cy=${y - u * .52} r=${r} /><path d="M${x - u * .3} ${y + u * .55}V${y}a${u * .3} ${u * .28} 0 0 1 ${u * .6} 0V${y + u * .55}Z" /></g>`; }, grp = (k, f) => svg(`<g fill="${f}" stroke=none>${Array.from({ length: k }, (_, i) => man(i)).join('')}</g>`);
+  const base = grp(total, 'var(--line)'), hi = grp(n, col(c)), nx = portrait ? S.cx : S.x + gw + (S.w - gw) / 2 + 10, ny = portrait ? S.y + gh + (S.h - gh) * .38 : S.cy - 40, room = portrait ? S.w * .9 : S.w - gw - 30;
+  const num = text(`${fmt(n)}<span style="font-size:.4em"> ${unit}</span>`, { x: nx, y: ny, size: portrait ? 170 : 190, serif: true, max: room }), lb = label ? text(label, { x: nx, y: ny + num.b.h / 2 + 34, size: 46, weight: 700, max: room }) : null, src = source ? text('来源：' + source, { y: S.y + S.h - 8, size: 24, color: 'mute' }) : null; num.style.width = num.offsetWidth + 'px';
+  return { number: num, all: [base, hi, num, lb, src].filter(Boolean), play({ show, count: t = show + .6, dur = 1.2 }) { fade(base, show); if (src) fade(src, show); use(t); snd(t, 'pop'); gsap.set(hi, { autoAlpha: 0 }); tl.set(hi, { autoAlpha: 1 }, t); hi._h = 1;
+    tl.fromTo(hi.querySelectorAll('g>g'), { opacity: 0 }, { opacity: 1, duration: .12, stagger: dur / n }, t); fade(num, t); count(num, t, { to: n, dur, fmt: v => `${fmt(v)}<span style="font-size:.4em"> ${unit}</span>` }); if (lb) up(lb, t + dur * .6); return this; } };
+}

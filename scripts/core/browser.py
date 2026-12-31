@@ -44,6 +44,8 @@ def serve(P):
             u = unquote(urlsplit(self.path).path); code = 200; t = 'application/json'
             if u == '/assets.json':
                 d = P / 'assets'; b = json.dumps(sorted(f.name for f in d.iterdir() if f.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif')) if d.is_dir() else []).encode()
+            elif u == '/geo.json':
+                d = P / 'assets'; b = json.dumps(sorted(f.name for f in d.iterdir() if f.suffix.lower() == '.geojson') if d.is_dir() else []).encode()
             elif u == '/elements.json': b = json.dumps(sorted(listing('elements', P))).encode()
             elif u == '/transitions.json': b = json.dumps(sorted(listing('transition', P))).encode()
             else:
@@ -78,6 +80,7 @@ def session(fn):
 @session
 def check(p, P):
     r = p.evaluate('runCheck()'); (Path(P) / 'build/sfx.json').write_text(json.dumps(p.evaluate('sfx')))
+    src = p.evaluate('Object.fromEntries(Object.entries(scenes).map(([k,f])=>[k,f.toString()]))'); (Path(P) / 'build/scenes.json').write_text(json.dumps(src, ensure_ascii=False), encoding='utf-8')
     for x in r: print(('✗ 必须修  ' if x['level'] == 'error' else '! 建议看  ') + x['msg'])
     bad = any(x['level'] == 'error' for x in r); print('检查未通过' if bad else '检查通过' + (f'，有 {len(r)} 条建议' if r else '')); return not bad
 @session
@@ -90,7 +93,8 @@ def render_part(port, W, H, a, z, out, ff):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b, p = open_page(pw, port, W, H)
-        w = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-threads', '1', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+        w = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-threads', '1', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-f', 'mp4', out + '.tmp'], stdin=subprocess.PIPE)
         for f in range(a, z): p.evaluate('t=>seek(t)', f / 30); w.stdin.write(p.screenshot(type='jpeg', quality=95))
         w.stdin.close(); b.close()
         if w.wait(): raise RuntimeError('ffmpeg 编码失败')
+        os.replace(out + '.tmp', out)

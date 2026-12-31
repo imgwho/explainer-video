@@ -1,0 +1,12 @@
+// 成品画面·排行榜：数值随时间变化，名次自动换位。数据必须有出处
+// rankRace([{name,data:[…],color}], {labels:['2020',…], fmt, source, top:6}).play({show:t, start:t, dur:6})
+function rankRace(series, { labels = [], fmt = v => Math.round(v), source, top = 6 } = {}) {
+  const n = Math.min(top, series.length), F = series[0].data.length, nameW = portrait ? 190 : 260, L = S.x + nameW, room = S.w - nameW - 170, rh = Math.min(120, (S.h - 90) / n), y0 = S.cy - rh * n / 2 + rh / 2 - 10, C = ['warm', 'cool'];
+  const rank = Array.from({ length: F }, (_, f) => { const o = series.map((s, i) => i).sort((a, b) => series[b].data[f] - series[a].data[f] || a - b), r = []; o.forEach((i, k) => r[i] = k); return r; });
+  const G = series.map((s, i) => ({ bar: place(mk('bx ' + (s.color || C[i % 2]), '', { width: room + 'px', height: rh * .68 + 'px', borderRadius: '0 14px 14px 0', transformOrigin: 'left' }), L + room / 2, y0), nm: text(s.name, { x: L - nameW / 2 - 8, y: y0, size: 40, weight: 700, max: nameW - 30 }), v: text(fmt(Math.max(...s.data)), { x: L + room + 80, y: y0, size: 40, max: 150 }) }));
+  const yr = labels.length ? text(labels[F - 1], { x: S.x + S.w - 150, y: S.y + S.h - 90, size: 110, serif: true, color: 'mute', max: 320 }) : null, src = source ? text('来源：' + source, { y: S.y + S.h - 2, size: 24, color: 'mute' }) : null, o = { p: 0 };
+  G.forEach(g => { g.nm._swap = g.v._swap = 1; });   // 换位时文字会短暂交错，不算重叠
+  const paint = () => { const a = Math.min(F - 1, Math.floor(o.p)), b = Math.min(F - 1, a + 1), q = o.p - a, e = q < .3 ? 0 : q > .7 ? 1 : (q - .3) / .4, z = e * e * (3 - 2 * e), V = series.map(s => s.data[a] + (s.data[b] - s.data[a]) * q), M = Math.max(...V);
+    G.forEach((g, i) => { const r = rank[a][i] + (rank[b][i] - rank[a][i]) * z, d = r * rh, w = Math.max(6, room * V[i] / M), hide = r > n - .5; g.bar.style.width = w + 'px'; [g.bar, g.nm, g.v].forEach(x => { x.style.marginTop = d + 'px'; x.style.display = hide ? 'none' : ''; }); g.v.innerHTML = fmt(V[i]); g.v.style.left = L + w + 24 + 'px'; g.v.style.textAlign = 'left'; }); if (yr) yr.innerHTML = labels[q > .5 ? b : a]; }; paint();
+  return { all: [...G.flatMap(g => [g.bar, g.nm, g.v]), yr, src].filter(Boolean), play({ show, start = show + .8, dur = 6 }) { G.forEach((g, i) => { fade([g.nm, g.v, g.bar], show + rank[0][i] * .08, { gap: 0 }); }); if (yr) fade(yr, show); if (src) fade(src, show); for (let k = 0; k < F - 1; k++) use(start + dur * (k + .5) / (F - 1)); tl.to(o, { p: F - 1, duration: dur, ease: 'none', onUpdate: paint }, start); return this; } };
+}

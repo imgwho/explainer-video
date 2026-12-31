@@ -52,6 +52,17 @@
 | 历史、阶段 | `timeline([{t:'1994',text:'…',color}, …]).play([t1,t2,…])`，走到哪亮到哪；`.end(t)` 全部点亮。3–5 个节点 |
 | 数据趋势 | `lineChart([{name,data,color}], {labels,fmt,source,min,max}).play({axis:t, line:t, dur})`。真实数据必须填 source |
 | 截图讲解 | `spotlight(img, [{region:[左,上,宽,高], label, side:'left'|'right'|'top'|'bottom'}, …]).play([t1,t2], 结束时间)`，压暗其余部分，一处接一处讲 |
+| 一个惊人的数 | `bigNumber(97, {unit:'%', label, ref:'相当于……', source, fmt}).play({t, ref:t})`，ref 是能感受到的参照 |
+| 误解与真相 | `mythFact('误解', '真相', {labels:['你以为','其实']}).play({myth:t, wrong:t, fact:t})`，盖叉后翻面 |
+| 问答、误会 | `chat([{who:'me',text}, {who:'ai',text,name:'AI'}]).play([t1,t2,…])`，带“正在输入”，放不下自动上滚；默认标“示意对话”，真实记录才写 `{note:''}` |
+| 改了哪一行 | `codeDiff(['不变', {del:'旧'}, {add:'新'}], {title:'文件名'}).play({show:t, del:t, add:t})`，代码和提示词都行，8 行以内 |
+| 循环 | `const c = cycle(['甲','乙','丙'], {center:'越滚越大'}); c.play([t1,t2,t3]); c.run(t, {turns:2, dur:3})`，3–5 个节点 |
+| 逐步筛掉 | `funnel([{t,value,show}, …], {source}).play([t1,t2,…])`，3–5 层 |
+| 一百人里有几个 | `people(37, {label, source}).play({show:t, count:t})` |
+| 按两个标准分类 | `quadrant({x:['低','高'], y:['低','高'], items:[{t,x,y,color}], names}).play({axis:t, items:[…]})`，x、y 取 -1–1；`.only(i, t)` 突出一个 |
+| 分类、组织 | `tree({t:'根', children:[{t:'甲', children:['a','b']}, '乙']}).play([第一层 t, 第二层 t, …])`，最多三层、末层 6 个 |
+| 名次变化 | `rankRace([{name,data}], {labels, fmt, source, top}).play({show:t, start:t, dur})` |
+| 地区、路线 | `geoMap('x.geojson', {key:'name', light:[{name,color}], pins:[{at:[经度,纬度], t}], source}).play({show:t, light:[…], pins:[…]})`。地图数据要用户提供，放 `assets/`；在中国公开发布须用标准地图并在 source 写审图号 |
 | 拆开看里面 | `layers([{t,sub,color}, …]).play({show:t, open:t, each:[…]})`，一叠薄片拉开后逐层点名；`.only(i, t)` 只留第 i 层。2–4 层 |
 
 竖屏里 spotlight 的 label 放 `top` 或 `bottom`，左右通常不够宽。
@@ -60,8 +71,11 @@
 - `focus(el, t, {scale, region, dur})` 镜头推近，`unfocus(t)` 拉回。只在“关键就在这一小块”时用；推近后画面边上的内容会被裁掉，先用 preview 看一眼。
 - `transition(名称, 选项)` 写在场景里，决定**这一场怎么进来**；不写就用 script.json 的 `transition`（默认 push）。第一场不用写。
   - `push` 推穿，往深处走；`whip` 甩镜，换个话题，`{to:'left'|'right'|'up'|'down'}`；`wipe` 色块换幕，留给大转折，`{color:'warm'|'cool'|'dark'}`；`fade` 淡出淡入。
+  - `into` 钻进上一场的某个东西，`{from:'名字'}`，上一场要 `keep('名字', el)`；`flip` 整幅翻面，`{axis:'y'|'x'}`；`iris` 圆形展开，`{from, color}`；`pan` 镜头平移到隔壁，`{to:'right'|'left'|'down'|'up'}`，连续几场都用就是长镜头。
+- `morph('名字', 新el)`：和 carry 一样带元素过场，但形状、颜色会连续变，长宽比可以不同。只用于 box、pill、image。
+- **场内长镜头**：`stage(1, () => {…})` 在隔壁一屏布置内容（里面的 `S` 已自动偏移），`panTo(1, t)` 把镜头移过去；第 0 屏是起点。
 - `keep('名字', el)` + 下一场 `carry('名字', 新el)`：**带着元素过场**，同一个东西移过去、变大小。用了 carry 就不要再写 transition。两边长宽比保持一致，否则过场途中会变形。上一场结束时它必须还在画面上。
-- `here(el)`：元素随转场一起进来。用 push、whip、wipe 的场景，第一样东西用它，否则转场中途是空的。
+- `here(el)`：元素随转场一起进来。除 carry、morph 外的转场，第一样东西用它，否则转场中途是空的。
 
 高级用法：全局 `tl` 是 GSAP 时间线，可直接 `tl.to(el,{…},at(…))`。不要用 setTimeout、CSS animation 或 Math.random，它们会让逐帧渲染的结果错乱。
 
@@ -76,6 +90,7 @@
 | `font` | noto | 字体 |
 | `frame` | card | `card` 卡片加页眉、`plain` 无边框加进度线 |
 | `transition` | push | 默认转场 |
+| `platform` | 竖屏 douyin，其余 none | `douyin` 让内容避开顶栏、右侧按钮和底部文案；不发短视频平台就写 `none`。预览里的红色区域就是会被挡住的地方，成片里没有 |
 | `captions` | plain | `plain`、`bar` 深色底条、`none` 不显示 |
 | `voice` | {"engine":"kokoro","speaker":60,"speed":1} | 只写数字等于指定 speaker |
 | `music` / `music_db` | soft / -41 | 组件名、项目内音频文件名或 `none`；数值越大越响 |

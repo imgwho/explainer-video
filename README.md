@@ -24,14 +24,21 @@ macOS、Linux 把 `python` 换成 `python3`。
 python scripts/video.py init demo --example
 python scripts/video.py voice demo
 python scripts/video.py preview demo
+python scripts/video.py sample demo
 python scripts/video.py render demo
 ```
+`sample` 先出前 30 秒样片；`render` 出整片，以后只重画改过的场景；`facts` 列出片中数字和出处。
 
 ## 换成自己的签名和风格
 ```bash
 python scripts/video.py customize brand/example me
 ```
 换掉生成的文件夹里的 `signature.svg`，再新建 `~/.explainer-video/defaults.json`，写入 `{"brand": "me"}`。配色、字体、边框、字幕、配音、配乐、音效、图形元素都能这样换，见 [references/components.md](references/components.md)。
+
+## 有哪些画面和转场
+- **成品画面 16 种**：对比、时间线、趋势图、截图讲解、拆解、大数字、误解与真相、聊天对话、代码改动、循环图、漏斗、占比小人、四象限、树状图、排行榜、地图（地图数据需自备）
+- **转场**：推穿、甩镜、色块换幕、淡入淡出、放大穿入、翻面、圆形展开、长镜头平移，以及带着元素过场、形状变形
+- **竖屏**默认避开抖音的顶栏、右侧按钮和底部文案（按常见界面估算）
 
 ## 目录
 | 路径 | 内容 |

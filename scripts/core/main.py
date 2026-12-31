@@ -19,9 +19,9 @@ def customize(ref, new):
     d.parent.mkdir(parents=True, exist_ok=True); (shutil.copytree if f.is_dir() else shutil.copy)(f, d)
     print(f'已复制到：{d}\n改好后在 script.json 或 {USER / "defaults.json"} 里写 "{k}": ' + ('{"engine": "%s"}' % new if k == 'voice' else f'"{new}"') if k != 'elements' else f'已复制到：{d}\n同名元素会自动覆盖自带版本')
 def run():
-    a = argparse.ArgumentParser(prog='video.py'); a.add_argument('cmd', choices=['setup', 'init', 'voice', 'check', 'preview', 'render', 'asr', 'components', 'customize'])
+    a = argparse.ArgumentParser(prog='video.py'); a.add_argument('cmd', choices=['setup', 'init', 'voice', 'check', 'preview', 'sample', 'facts', 'render', 'asr', 'components', 'customize'])
     a.add_argument('target', nargs='?'); a.add_argument('name', nargs='?'); a.add_argument('--example', action='store_true'); a.add_argument('--silent', action='store_true')
-    a.add_argument('--no-voice', action='store_true'); a.add_argument('--force', action='store_true'); a.add_argument('--at'); o = a.parse_args()
+    a.add_argument('--no-voice', action='store_true'); a.add_argument('--force', action='store_true'); a.add_argument('--fresh', action='store_true'); a.add_argument('--seconds', type=float, default=30); a.add_argument('--at'); o = a.parse_args()
     if o.cmd == 'setup':
         import install; install.ready(not o.no_voice); print(f'环境就绪：{CACHE}'); return 0
     if o.cmd == 'components': return components(Path(o.target).resolve() if o.target else None)
@@ -29,13 +29,16 @@ def run():
     if o.cmd == 'customize': return customize(o.target, o.name)
     P = Path(o.target).expanduser().resolve()
     if o.cmd == 'init': return init(P, o.example)
-    if o.cmd in ('check', 'preview', 'render'):
+    if o.cmd in ('check', 'preview', 'sample', 'render'):
         import install; install.ready(False)
+    if o.cmd == 'facts':
+        import facts; return 0 if facts.report(P) else 1
     import pipeline as p
     if o.cmd == 'voice': p.voice(P, o.silent)
     elif o.cmd == 'check': return 0 if p.check(P) else 1
     elif o.cmd == 'preview': p.preview(P, o.at)
-    elif o.cmd == 'render': p.render(P, o.force)
+    elif o.cmd == 'render': p.render(P, o.force, o.fresh)
+    elif o.cmd == 'sample': p.render(P, o.force, o.fresh, o.seconds)
     else: p.asr(P)
 if __name__ == '__main__':
     try: sys.exit(run() or 0)
