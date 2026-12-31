@@ -56,3 +56,6 @@ python scripts/video.py customize brand/example me
 
 ## 第三方组件
 运行时会下载 GSAP、Noto 思源字体、sherpa-onnx、Kokoro 和 SenseVoice 模型、Playwright 等，它们各有自己的许可证，本仓库不包含这些文件。
+
+## 许可证
+本仓库代码采用 [MIT](LICENSE) 许可证，可自由使用、修改和分发，保留版权声明即可。
