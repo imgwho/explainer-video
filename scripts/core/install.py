@@ -1,5 +1,5 @@
 """下载动画库、字体、配音模型和浏览器。可重复运行，已有的会跳过。"""
-import os, ssl, sys, json, shutil, tarfile, time, urllib.request, subprocess
+import os, re, ssl, sys, json, shutil, tarfile, time, urllib.request, subprocess
 from pathlib import Path
 import certifi
 from common import CACHE, die
@@ -41,14 +41,27 @@ def model(name, tag):
     m = os.environ.get('EXPLAINER_GITHUB_MIRROR', ''); u = GH + f'{tag}/{name}.tar.bz2'; a = CACHE / 'models' / 'dl.tar.bz2'
     fetch(([m.rstrip('/') + '/' + u] if m else []) + [u], a, name)
     print('  解压…', flush=True); shutil.rmtree(d, ignore_errors=True); untar(a, a.parent); a.unlink(); (d / '.ok').write_text('1'); return d
-def packages():
-    for n, v in NPM.items():
+def packages(want=None, keep=None):
+    """want：额外需要的 npm 包 {名称: 版本}；keep：只留包里符合前缀的文件"""
+    for n, v in (want or NPM).items():
         d = CACHE / 'web' / n
         if (d / 'package.json').exists(): continue
         b = n.split('/')[-1]; a = CACHE / 'web' / f'{b}.tgz'
         fetch([f'https://registry.npmjs.org/{n}/-/{b}-{v}.tgz', f'https://registry.npmmirror.com/{n}/-/{b}-{v}.tgz'], a, b)
-        t = CACHE / 'web' / ('_' + b); shutil.rmtree(t, ignore_errors=True); untar(a, t); d.parent.mkdir(parents=True, exist_ok=True)
+        t = CACHE / 'web' / ('_' + b); shutil.rmtree(t, ignore_errors=True); untar(a, t)
+        if keep:
+            for f in [f for f in (t / 'package').rglob('*') if f.is_file() and not f.relative_to(t / 'package').as_posix().startswith(keep)]: f.unlink()
+        d.parent.mkdir(parents=True, exist_ok=True)
         shutil.rmtree(d, ignore_errors=True); shutil.move(str(t / 'package'), str(d)); shutil.rmtree(t); a.unlink()
+def icons():
+    packages({'lucide-static': '1.98.0'}, ('icons/', 'tags.json', 'LICENSE', 'package.json')); return CACHE / 'web/lucide-static'
+def extras(P, s):
+    """这条片子额外要用的字体和图标，用到才下载"""
+    from common import find, listing, read_json
+    f = find('font', s['font'], P) / 'packages.json'
+    if f.exists(): packages(read_json(f))
+    src = [P / 'scenes.js'] + [f for _, f in listing('elements', P).values()]
+    if any(re.search(r'\bicon(\(|:)', f.read_text(encoding='utf-8-sig')) for f in src if f.exists()): icons()
 def browser():
     from browser import probe
     if probe(): return

@@ -13,6 +13,14 @@ def ffmpeg():
     if f: return f
     import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
 def ff(*a): subprocess.run([ffmpeg(), '-y', '-loglevel', 'error', *map(str, a)], check=True)
+def marked(t):
+    """**词** 是字幕里要高亮的重点词：返回去掉星号的台词，和 [[起点, 长度]]"""
+    out = ''; keys = []
+    for i, x in enumerate(t.split('**')):
+        if i % 2 and x: keys.append([len(out), len(x)])
+        out += x
+    if t.count('**') % 2: die(f'台词里的 ** 没有成对：{t}')
+    return out, keys
 def load(P):
     s = config(P); lines = []; seen = set()
     if not s.get('scenes'): die('script.json 里没有 scenes')
@@ -22,7 +30,8 @@ def load(P):
         if not sc.get('lines'): die(f"场景 {sc['id']} 没有台词")
         for i, l in enumerate(sc['lines']):
             l = {'text': l} if isinstance(l, str) else l
-            lines.append(dict(id=f"{sc['id']}{i+1}", scene=sc['id'], text=l['text'], say=l.get('say', l['text']), gap=l.get('gap')))
+            text, keys = marked(l['text'])
+            lines.append(dict(id=f"{sc['id']}{i+1}", scene=sc['id'], text=text, keys=keys, say=l.get('say', text), gap=l.get('gap')))
     return s, lines
 
 # ---------- 配音
@@ -80,18 +89,24 @@ def timing(P,s,lines):
             n+=len(c);w+=sum(map(weight,c));g=d*w/tot;q=min(pa,key=lambda v:abs(v-g),default=g)
             marks.append([n,round(max(marks[-1][1]+.05,q if abs(q-g)<.8 else g),3)])
         marks.append([len(l['text']),round(d,3)])
+        n=0
         for k,c in enumerate(ch):
             b=marks[k+1][1]+(.2 if k==len(ch)-1 else 0)
-            caps.append([round(t+marks[k][1],3),round(t+b,3),re.sub(r'[，。：、；,.;:]+$','',c.strip())])
-        L[l['id']]=dict(t=round(t,3),d=round(d,3),text=l['text'],marks=marks)
+            caps.append([round(t+marks[k][1],3),round(t+b,3),re.sub(r'[，。：、；,.;:]+$','',c.strip())]);u=c.strip();o=n+len(c)-len(c.lstrip());x0,x1=marks[k][1],marks[k+1][1];ks=[]
+            for a,m in l['keys']:   # 重点词落在这条字幕里的部分，以及念到它的时间
+                i0=max(a,o)-o;i1=min(a+m,o+len(caps[-1][2]))-o
+                if i1>i0:ks.append([i0,i1-i0,round(t+x0+(x1-x0)*i0/max(1,len(u)),3)])
+            if ks:caps[-1].append(ks)
+            n+=len(c)
+        L[l['id']]=dict(t=round(t,3),d=round(d,3),text=l['text'],marks=marks,**({'keys':l['keys']} if l['keys'] else {}))
         t+=d+(l['gap'] if l['gap'] is not None else s.get('gap',.27))
     W,H=SIZES[s['size']];br=s['_brand'];o=br.get('outro');od=float(o.get('seconds',2.6)) if o else 0
     D=dict(lines=L,caps=caps,body=round(t+(.5 if o else 1.6),2),W=W,H=H,scenes=[dict(id=x['id'],name=x['name']) for x in s['scenes']],title=s['title'],colors=s['colors'],
-           brand=dict(br,name=s['brand']),**{k:s[k] for k in('theme','font','frame','captions','transition')})
+           brand=dict(br,name=s['brand']),**{k:s[k] for k in('theme','font','frame','captions','transition','drift')})
     D.update(PLATFORMS[s['platform']] or {})
     D['total']=round(D['body']+od,2);write_json(P/'build/time.json',D)
     f=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,round(t*1000)%1000)
-    (P/'build/out.srt').write_text('\n'.join(f'{i+1}\n{f(a)} --> {f(b)}\n{c}\n' for i,(a,b,c) in enumerate(caps)),encoding='utf-8')
+    (P/'build/out.srt').write_text('\n'.join(f'{i+1}\n{f(a)} --> {f(b)}\n{c}\n' for i,(a,b,c,*_) in enumerate(caps)),encoding='utf-8')
     return D
 
 # ---------- 画面
@@ -99,6 +114,7 @@ def need(P):
     if not (P / 'build/time.json').exists(): die('先运行 voice')
     s, l = load(P); D = read_json(P / 'build/time.json')
     if {x['id']: x['text'] for x in l} != {k: v['text'] for k, v in D['lines'].items()}: die('script.json 的台词改过，先重新运行 voice')
+    import install; install.extras(P, s)
     return s, timing(P, s, l)
 def check(P):
     ok = browser.check(P, need(P)[1]); import facts; facts.remind(P); return ok
@@ -142,6 +158,65 @@ def mix(P, s, D):
         x = plugin(c).make(D['total'], sr) if c.suffix == '.py' else sound(c)
         if len(x) and np.any(x): bg[:N] = np.resize(x, N); f = min(N, 2 * sr); bg[N - f:N] *= np.linspace(1, 0, f); bg *= 10 ** (float(s['music_db']) / 20) / np.sqrt(np.mean(bg[:N] ** 2))
     y = np.tanh((v + fx + bg)[:N] / .9) * .9; sf.write(P / 'build/mix.wav', np.c_[y, y], sr)
+def variant(P, tag, **over):
+    """同一条片子换个尺寸或风格：在 build/v/ 下建一个派生项目，配音直接复用"""
+    need(P); V = P / 'build/v' / tag; (V / 'build').mkdir(parents=True, exist_ok=True); raw = read_json(P / 'script.json')
+    if 'style' in over: raw = {k: v for k, v in raw.items() if k not in LOOK}
+    write_json(V / 'script.json', {**raw, **over})
+    for f in ('scenes.js', 'facts.json'):
+        if (P / f).exists(): shutil.copy2(P / f, V / f)
+    for d in ('assets', 'components', 'recordings', 'build/audio'):
+        shutil.rmtree(V / d, ignore_errors=True)
+        if (P / d).is_dir(): shutil.copytree(P / d, V / d)
+    s, l = load(V); timing(V, s, l); return V
+SIZE_NAME = {'landscape': '横屏', 'portrait': '竖屏', 'card': '3比4'}
+def sized(P, size): return P if size == config(P)['size'] else variant(P, size, size=size)
+def export(P, sizes, force=False, fresh=False):
+    """一次导出多个尺寸。先全部检查，再渲染"""
+    V = [(z, sized(P, z)) for z in sizes]; bad = []
+    for z, v in V:
+        print(f'—— {SIZE_NAME[z]}', flush=True)
+        if not browser.check(v, need(v)[1]): bad.append(z)
+    if bad and not force: die(f"{'、'.join(SIZE_NAME[z] for z in bad)}没通过检查。用 preview 加 --size {bad[0]} 看图，在 scenes.js 里按 portrait 分别处理")
+    for z, v in V:
+        o = render(v, True, fresh, checked=True)
+        if v != P:
+            for f in (o, o.with_suffix('.srt')): shutil.copy(f, P / f'{o.stem}_{SIZE_NAME[z]}{f.suffix}')
+            print(f'已放到：{P / (o.stem + "_" + SIZE_NAME[z] + ".mp4")}')
+def board(P, names=None):
+    """风格对比图：同样三个画面，每种风格一行"""
+    import io
+    from PIL import Image, ImageDraw, ImageFont
+    _, D = need(P); L = list(D['lines'].values()); pick = [L[int(len(L) * q)] for q in (.12, .5, .85)]; names = names or sorted(listing('style', P)); rows = []
+    for n in names:
+        v = variant(P, 'style-' + n, style=n); d = need(v)[1]; rows.append([Image.open(io.BytesIO(b)) for b in browser.shots(v, d, [round(l['t'] + l['d'] * .97, 2) for l in pick])])
+    w = 360 if D['H'] > D['W'] else 640; h = w * D['H'] // D['W']; S = Image.new('RGB', (3 * w + 40, len(rows) * (h + 44)), 'white'); dr = ImageDraw.Draw(S)
+    for i, (n, r) in enumerate(zip(names, rows)):
+        dr.text((8, i * (h + 44) + 8), n, fill='#111', font=ImageFont.load_default(26))
+        for j, m in enumerate(r): S.paste(m.resize((w, h), Image.LANCZOS), (j * (w + 20), i * (h + 44) + 44))
+    o = P / 'build/styles.jpg'; S.save(o, quality=90); print(f'风格对比图：{o}\n' + '\n'.join(f"  {n}：{read_json(find('style', n, P)).get('desc', '')}" for n in names))
+def cover(P):
+    """封面：横版、3:4、竖版各一张。画面默认自动挑内容最丰富的一帧"""
+    import base64
+    from playwright.sync_api import sync_playwright
+    s, D = need(P); c = s['cover']; srv = browser.serve(P); L = D['lines']; b = s['_brand']; out = P / '封面'; out.mkdir(exist_ok=True)
+    try:
+        with sync_playwright() as pw:
+            br, p = browser.open_page(pw, srv.server_address[1], D['W'], D['H']); S = p.evaluate('({x:S.x-20,y:S.y-10,width:S.w+40,height:S.h+20})')
+            T = [L[c['at']]['t'] + L[c['at']]['d'] * .97] if c.get('at') in L else [float(c['at'])] if c.get('at') else [l['t'] + l['d'] * .97 for l in L.values()]
+            def shot(t): p.evaluate('t=>seek(t)', t); return p.screenshot(type='jpeg', quality=94, clip=S)
+            art = max((shot(t) for t in T), key=len); br.close()
+            write_json(P / 'build/cover.json', dict(title=c.get('title') or s['title'], sub=c.get('sub', ''), art='data:image/jpeg;base64,' + base64.b64encode(art).decode(), cover=c.get('layout', 'shot'), theme=s['theme'], font=s['font'], colors=s['colors'],
+                       sig=f"/_c/brand/{s['brand']}/{b['signature']}" if b.get('signature') else '', invert=bool(b.get('signature') and b.get('invert_on_dark'))))
+            br = browser.launch(pw)
+            for z, (w, h) in SIZES.items():
+                p = br.new_page(viewport={'width': w, 'height': h}); p.goto(f'http://127.0.0.1:{srv.server_address[1]}/_e/cover.html')
+                p.wait_for_function('window.ready||window.fail', timeout=60000)
+                if p.evaluate('window.fail'): die('封面出错：' + p.evaluate('window.fail'))
+                p.screenshot(type='jpeg', quality=93, path=str(out / f'{SIZE_NAME[z]}.jpg')); p.close()
+            br.close()
+    finally: srv.shutdown()
+    print(f'封面：{out}（横屏、竖屏、3比4 各一张）')
 def digest(*a):
     h = hashlib.md5()
     for x in a: h.update(x if isinstance(x, bytes) else json.dumps(x, sort_keys=True, ensure_ascii=False).encode())
@@ -155,20 +230,20 @@ def segments(P, s, D):
     files += sorted(f for f in (P / 'assets').rglob('*') if f.is_file()) if (P / 'assets').is_dir() else []
     src = read_json(P / 'build/scenes.json'); glob = (P / 'scenes.js').read_text(encoding='utf-8-sig')
     for f in src.values(): glob = glob.replace(f, '')
-    base = digest(*[f.name.encode() + f.read_bytes() for f in files], glob, {k: D[k] for k in ('W', 'H', 'title', 'colors', 'brand', 'transition')}, D.get('zones'))
+    base = digest(*[f.name.encode() + f.read_bytes() for f in files], glob, {k: D[k] for k in ('W', 'H', 'title', 'colors', 'brand', 'transition', 'drift')}, D.get('zones'))
     absolute = 'total' in find('frame', s['frame'], P).read_text(encoding='utf-8') or re.search(r'\bD\.', glob + ''.join(src.values()))
     F = math.ceil(D['total'] * 30); ids = [x['id'] for x in D['scenes']]; st = [0] + [round((D['lines'][i + '1']['t'] - .3) * 30) for i in ids[1:]] + [F]; out = []
     def sig(i):
         if not 0 <= i < len(ids): return None
         L = [(k, v) for k, v in D['lines'].items() if re.fullmatch(ids[i] + r'\d+', k)]
-        return [ids[i], D['scenes'][i]['name'], src[ids[i]], [[v['text'], v['d'], v['marks'], round(v['t'] - L[0][1]['t'], 2)] for _, v in L]]
+        return [ids[i], D['scenes'][i]['name'], src[ids[i]], [[v['text'], v.get('keys'), v['d'], v['marks'], round(v['t'] - L[0][1]['t'], 2)] for _, v in L]]
     for i in range(len(ids)):
         a, z = st[i], st[i + 1]; n = max(1, round((z - a) / 450)); k = digest(base, sig(i - 1), sig(i), sig(i + 1), z - a, [a, F] if absolute else None)
         out += [(a + (z - a) * j // n, a + (z - a) * (j + 1) // n, f'{k}-{n}-{j}.mp4') for j in range(n)]
     return out
-def render(P, force=False, fresh=False, upto=None):
+def render(P, force=False, fresh=False, upto=None, checked=False):
     s, D = need(P)
-    if not browser.check(P, D) and not force: die('检查没通过，修好再渲染（确认是误报可加 --force）')
+    if not checked and not browser.check(P, D) and not force: die('检查没通过，修好再渲染（确认是误报可加 --force）')
     B = P / 'build'; C = B / 'cache'; C.mkdir(exist_ok=True); seg = segments(P, s, D); end = D['total']
     if upto and upto < end:   # 样片：在一句话说完的地方停
         end = min([l['t'] + l['d'] + .35 for l in D['lines'].values() if l['t'] + l['d'] >= upto] or [end]); seg = [x for x in seg if x[0] < end * 30]
@@ -186,7 +261,7 @@ def render(P, force=False, fresh=False, upto=None):
     shutil.copy(B / 'out.srt', P / f'{name}.srt'); used = {f for _, _, f in seg}
     for f in C.glob('*.mp4*'):
         if f.name not in used: f.unlink()
-    print(f"成片：{o}（{D['total']:.0f} 秒，{o.stat().st_size / 1e6:.1f} MB）\n字幕：{P / (name + '.srt')}")
+    print(f"成片：{o}（{D['total']:.0f} 秒，{o.stat().st_size / 1e6:.1f} MB）\n字幕：{P / (name + '.srt')}"); return o
 
 # ---------- 读音核对
 def asr(P):

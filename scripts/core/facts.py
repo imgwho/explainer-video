@@ -9,7 +9,7 @@ def found(P):
     out = {}; s = read_json(P / 'script.json')
     for sc in s.get('scenes', []):
         for i, l in enumerate(sc['lines']):
-            t = l if isinstance(l, str) else l['text']
+            t = (l if isinstance(l, str) else l['text']).replace('**', '')
             for n in re.findall(f'{NUM}|{CN}', t): out.setdefault(norm(n), f"{sc['id']}{i + 1}「{t}」")
     f = P / 'scenes.js'
     if f.exists():

@@ -26,7 +26,7 @@ python SKILL/scripts/video.py setup
 python SKILL/scripts/video.py init P
 python SKILL/scripts/video.py components P
 ```
-`components` 列出可用的签名、主题、字体等组件。用户若已有个人签名或默认设置（`~/.explainer-video/`），会自动生效，不要覆盖它。
+`components` 列出可用的风格、签名、字体等组件。自带五套设计风格（`style`：paper、swiss、pop、chalk、ink），按内容气质选一套；用户给了参考图或品牌规范，就按 `references/style.md` 做一套他自己的。用户若已有个人签名或默认设置（`~/.explainer-video/`），会自动生效，不要覆盖它。
 
 要用的图片放进 `P/assets/`，先裁好（一图一物）。
 
@@ -35,11 +35,11 @@ python SKILL/scripts/video.py components P
 {
   "title": "页眉和文件名", "size": "landscape",
   "scenes": [
-    {"id": "a", "name": "01 现象", "lines": ["一句一个意思。", {"text": "字幕显示的字", "say": "实际读的字", "gap": 0.6}]}
+    {"id": "a", "name": "01 现象", "lines": ["一句一个意思。", "重点词**这样标**。", {"text": "字幕显示的字", "say": "实际读的字", "gap": 0.6}]}
   ]
 }
 ```
-第 a 场的第 2 句，编号就是 `a2`。
+第 a 场的第 2 句，编号就是 `a2`。`**词**` 会在字幕里念到时变色，每 2–3 句标一个真正的重点就够，标多了等于没标。
 
 同时写事实清单 `P/facts.json`：片中每个数字、人名、日期、引语各一条。
 ```json
@@ -65,6 +65,8 @@ scene('a', () => {
   clear(at('a2'));                     // 第二句开始前清场
 });
 ```
+能用具体图形就不要只写字：`icon('brain')` 有2500 多个线条图标，用 `python SKILL/scripts/video.py icons 英文关键词` 查名字。镜头默认全程极慢推近，不用自己写。
+
 场景之间想好怎么过（`carry` / `transition`），先查 `references/api.md` 的“成品画面”表，合适就优先用，并给全片设计至少一个记忆点。
 
 每个场景先在注释里写一句“这一幕要让人看懂什么”，再写代码。画面演示台词的意思，不要把字幕原样再写一遍大字。
@@ -88,8 +90,12 @@ python SKILL/scripts/video.py render P
 ```
 `sample` 只出前 30 秒（`--seconds 20` 可改）。片子超过 1 分钟且用户在场时，先发样片确认声音和风格，再做整片；用户说过直接做完就跳过。`asr` 用语音识别反查读错的字（首次再下载约 160MB，可跳过）。`render` 会先自动检查，再输出 `P/标题.mp4` 和同名 `.srt`。第一次可能要几分钟，放后台更稳妥；之后只重画改过的场景和它前后相邻的场景。怀疑画面没更新时加 `--fresh` 全部重画。
 
+渲染后会自动在 `P/封面/` 生成横屏、竖屏、3:4 三张封面。封面标题要比片名更短更抓人，在 `script.json` 里写 `"cover": {"title": "第一行<br>第二行<em>重点</em>", "sub": "一句补充", "at": "e4"}`（`at` 选记忆点那句台词），再单独运行 `cover P` 看图。
+
+要同时发多个平台：`render P --size landscape,portrait,card`，配音只做一次。先分别 `check P --size portrait`、`preview P --size portrait` 看图，并在 `scenes.js` 里用 `portrait` 变量区分排版。
+
 ### 7. 交付
-把 MP4 发给用户，并简短说明：片子的讲述结构、你替他做的取舍、需要他确认的地方（没核实的事实、素材版权、示意画面）。如果你听不了声音，就直说语气和配乐需要他听一遍。
+把 MP4 和封面发给用户，并简短说明：片子的讲述结构、你替他做的取舍、需要他确认的地方（没核实的事实、素材版权、示意画面）。如果你听不了声音，就直说语气和配乐需要他听一遍。
 
 ## 内容底线
 - 数字、引语和结论要有出处：来自素材，或经你查证。拿不准就改写成不依赖它的说法。
@@ -103,5 +109,6 @@ python SKILL/scripts/video.py render P
 | 换签名、片尾、配色、字体、边框、字幕样式、转场、配音引擎、配乐、音效 | 都是组件，读 `references/components.md`，不要改 `engine/` |
 | 换音色 / 语速 | `"voice": {"speaker": 20, "speed": 1.1}`（女声 3–57，男声 58–102），重跑 voice、render |
 | 用自己的声音 | 逐句录音存为 `P/recordings/a1.wav`（mp3、m4a 也行），重跑 voice；没录的句子仍用合成音 |
+| 换设计风格、仿照参考图 | 读 `references/style.md` |
 | 换画幅 | 改 `size`，重跑 voice，再按 check 和 preview 调整布局 |
 | 配音模型下载不了 | `setup --no-voice`，再用 `voice P --silent` 做无声版，并告诉用户缺配音 |

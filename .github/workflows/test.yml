@@ -19,4 +19,6 @@ jobs:
       - run: python scripts/video.py init demo
       - run: python scripts/video.py voice demo --silent
       - run: python scripts/video.py preview demo
-      - run: python scripts/video.py render demo
+      - run: python scripts/video.py render demo --size landscape,portrait
+      - run: python scripts/video.py styles demo
+      - run: python scripts/video.py icons brain

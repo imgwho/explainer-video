@@ -27,9 +27,19 @@ python scripts/video.py preview demo
 python scripts/video.py sample demo
 python scripts/video.py render demo
 ```
-`sample` 先出前 30 秒样片；`render` 出整片，以后只重画改过的场景；`facts` 列出片中数字和出处。
+`sample` 先出前 30 秒样片；`render` 出整片，以后只重画改过的场景，并自动生成三种尺寸的封面；`render demo --size landscape,portrait` 一次导出多个尺寸；`facts` 列出片中数字和出处。
 
-## 换成自己的签名和风格
+## 五套设计风格
+同一份代码，改一个词就换一整套配色、字体、线条、外框和动作性格：`paper` 暖米卡片、`swiss` 现代极简、`pop` 波普、`chalk` 黑板、`ink` 水墨留白。
+
+![五套风格对比](demos/styles.jpg)
+
+```bash
+python scripts/video.py styles demo
+```
+会用你自己的片子生成上面这样的对比图。把参考图或品牌规范交给 AI，它会按 [references/style.md](references/style.md) 做一套你自己的。
+
+## 换成自己的签名和部件
 ```bash
 python scripts/video.py customize brand/example me
 ```
@@ -38,26 +48,27 @@ python scripts/video.py customize brand/example me
 ## 有哪些画面和转场
 - **成品画面 16 种**：对比、时间线、趋势图、截图讲解、拆解、大数字、误解与真相、聊天对话、代码改动、循环图、漏斗、占比小人、四象限、树状图、排行榜、地图（地图数据需自备）
 - **转场**：推穿、甩镜、色块换幕、淡入淡出、放大穿入、翻面、圆形展开、长镜头平移，以及带着元素过场、形状变形
+- **2500 多个线条图标**、字幕重点词高亮、镜头慢推
 - **竖屏**默认避开抖音的顶栏、右侧按钮和底部文案（按常见界面估算）
 
 ## 效果
 | 片子 | 时长 | 看什么 | 源文件 |
 |---|---|---|---|
-| [AI 为什么会一本正经地胡说](https://github.com/imgwho/explainer-video/blob/demos/ai-hallucination.mp4) | 1:58 | 完整科普片，主要用成品画面和转场搭成 | `examples/hallucination/` |
-| [二维码缺一角，为什么还能扫](https://github.com/imgwho/explainer-video/blob/demos/qrcode.mp4) | 1:15 | 完整科普片，专门画的机制演示 | `examples/qrcode/` |
-| [新画面一览（横屏）](https://github.com/imgwho/explainer-video/blob/demos/gallery-landscape.mp4) | 1:50 | 逐个展示画面和转场，数据为示意 | `examples/gallery/` |
-| [新画面一览（竖屏）](https://github.com/imgwho/explainer-video/blob/demos/gallery-portrait.mp4) | 1:50 | 同一份代码改成竖屏 | 同上，`size` 改为 `portrait` |
-
-视频放在单独的 [demos 分支](https://github.com/imgwho/explainer-video/tree/demos)，安装时不会下载。
+| [一条片子，五套风格](https://github.com/imgwho/explainer-video/blob/main/demos/styles.mp4) | 1:58 | 每讲一段换一套风格，动画代码完全相同 | `examples/hallucination/` |
+| [AI 为什么会一本正经地胡说](https://github.com/imgwho/explainer-video/blob/main/demos/ai-hallucination.mp4)（[竖屏](https://github.com/imgwho/explainer-video/blob/main/demos/ai-hallucination-portrait.mp4)） | 1:58 | 完整科普片，主要用成品画面和转场搭成 | `examples/hallucination/` |
+| [二维码缺一角，为什么还能扫](https://github.com/imgwho/explainer-video/blob/main/demos/qrcode.mp4) | 1:15 | 完整科普片，专门画的机制演示 | `examples/qrcode/` |
+| [新画面一览（横屏）](https://github.com/imgwho/explainer-video/blob/main/demos/gallery-landscape.mp4) | 1:50 | 逐个展示画面和转场，数据为示意 | `examples/gallery/` |
+| [新画面一览（竖屏）](https://github.com/imgwho/explainer-video/blob/main/demos/gallery-portrait.mp4) | 1:50 | 同一份代码改成竖屏 | 同上，`size` 改为 `portrait` |
 
 ## 目录
 | 路径 | 内容 |
 |---|---|
 | `SKILL.md` | 给 AI 的工作流程 |
-| `references/` | 讲述方法、动效对照表、函数手册、组件说明 |
+| `references/` | 讲述方法、设计风格、动效对照表、函数手册、组件说明 |
 | `components/` | 可替换的部分 |
 | `engine/` | 动画引擎和自动检查 |
 | `scripts/` | 命令行工具 |
+| `demos/` | 示例成片，删掉不影响使用 |
 | `examples/` | 三个示例：`qrcode`、`hallucination`、`gallery`（每种画面怎么写） |
 
 ## 网络不好时
@@ -72,7 +83,7 @@ python scripts/video.py customize brand/example me
 仓库的 Actions 页面里有 “三系统测试”，手动点运行，会在 Windows、macOS、Linux 上各生成一条几秒的无声短片。
 
 ## 第三方组件
-运行时会下载 GSAP、Noto 思源字体、sherpa-onnx、Kokoro 和 SenseVoice 模型、Playwright 等，它们各有自己的许可证，本仓库不包含这些文件。
+运行时会下载 GSAP、Noto 思源字体、霞鹜文楷、站酷字体、Lucide 图标、sherpa-onnx、Kokoro 和 SenseVoice 模型、Playwright 等，它们各有自己的许可证，本仓库不包含这些文件。
 
 ## 许可证
 本仓库代码采用 [MIT](LICENSE) 许可证，可自由使用、修改和分发，保留版权声明即可。

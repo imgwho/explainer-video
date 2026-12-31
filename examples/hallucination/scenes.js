@@ -2,9 +2,10 @@
 
 // 让人感到落差：前半句是自信，后半句是编的；再用三个错误答案证明
 scene('a', () => {
-  const q = title('又快又<em>自信</em>', { size: 150 });
-  pop(q, at('a1', '又快')); draw(strike(q), at('a1', '编的')); stamp(pill('编的', { x: S.cx + 480, y: S.cy - 130, color: 'warm', size: 64 }), at('a1', '编的'));
-  up(text('你问，它答', { y: S.cy - 190, size: 56, color: 'mute' }), at('a1'));
+  const q = title('又快又<em>自信</em>', { size: portrait ? 130 : 150 });
+  pop(q, at('a1', '又快')); draw(strike(q), at('a1', '编的')); stamp(pill('编的', { x: portrait ? S.cx + 250 : S.cx + 480, y: S.cy - (portrait ? 190 : 130), color: 'warm', size: 64 }), at('a1', '编的'));
+  up(text('你问，它答', { y: S.cy - (portrait ? 330 : 190), size: 56, color: 'mute' }), at('a1'));
+  pop(icon('message-circle-question-mark', { x: S.cx, y: S.cy + 190, size: 190, color: 'mute' }), at('a1'));
   clear(at('a2'));
   const c = chat([{ who: 'me', text: '我的博士论文叫什么名字？' }, { who: 'ai', name: 'AI', text: '叫《答案一》，我很确定。' }, { who: 'ai', text: '叫《答案二》，没有问题。' }, { who: 'ai', text: '叫《答案三》，就是这篇。' }]);
   const t = at('a3', '三个'); c.play([at('a2'), t, t + .55, t + 1.1]);
@@ -25,7 +26,7 @@ scene('c', () => {
   transition('pan');
   const C = cols(3, { gap: 50 }), D = [['答对', '1 分', 'cool', '答对'], ['答错', '0 分', '', '答错'], ['空着', '0 分', '', '空着']];
   up(text('选择题试卷', { y: S.y + 60, size: 60, serif: true }), at('c1'));
-  C.forEach((c, i) => pop(box(D[i][1], { x: c.x, y: S.cy + 30, w: c.w, h: 320, color: D[i][2], size: 120, sub: D[i][0] }), at('c1', D[i][3])));
+  C.forEach((c, i) => pop(box(D[i][1], { x: c.x, y: S.cy + 30, w: c.w, h: 320, color: D[i][2], size: 120, sub: D[i][0], icon: ['check', 'x', 'minus'][i] }), at('c1', D[i][3])));
   clear(at('c2'));
   up(text('一道不会的题', { y: S.y + 70, size: 60, serif: true }), at('c2'));
   const O = cols(4, { gap: 40 }).map((c, i) => box('ABCD'[i], { x: c.x, y: S.cy, w: c.w, h: 260, size: 110 })); pop(O, at('c2') + .2, { gap: .12 });
@@ -46,20 +47,21 @@ scene('d', () => {
 // 记忆点：一百格里，红色有多少，一眼看出
 scene('e', () => {
   transition('push');
-  const side = Math.min(S.h - 270, 440), u = side / 10, cy = S.cy - 10;
-  const model = (x, name, sub, good, bad) => {
+  // 横屏左右并排，竖屏上下叠放
+  const side = Math.min(S.h - 270, 440, portrait ? S.h / 2 - 260 : 440), u = side / 10, mid = S.cy - 10;
+  const model = (x, cy, name, sub, good, bad) => {
     const cell = (i, f) => `<rect data-f=1 x=${x - side / 2 + (i % 10) * u + 3} y=${cy - side / 2 + Math.floor(i / 10) * u + 3} width=${u - 6} height=${u - 6} rx=6 fill="${f}" stroke="none" />`, grp = (a, b, f) => svg(Array.from({ length: b - a }, (_, k) => cell(a + k, f)).join(''), { x, y: cy, w: side, h: side });
     const y = cy + side / 2 + 50, n = (t, k, c) => text(t, { x: x + k * 185, y, size: 44, weight: 700, color: c });
-    return { base: grp(0, 100, 'var(--line)'), good: grp(0, good, 'var(--cool)'), bad: grp(good, good + bad, 'var(--accent)'), t: text(name, { x, y: cy - side / 2 - 78, size: 50, serif: true }), s: text(sub, { x, y: cy - side / 2 - 28, size: 28, color: 'mute' }),
+    return { base: grp(0, 100, 'var(--line)'), good: grp(0, good, 'var(--cool)'), bad: grp(good, good + bad, 'var(--accent)'), t: text(name, { x: portrait ? x - 130 : x, y: cy - side / 2 - (portrait ? 40 : 78), size: 50, serif: true }), s: text(sub, { x: portrait ? x + 130 : x, y: cy - side / 2 - (portrait ? 36 : 28), size: 28, color: 'mute' }),
       ng: n(`答对 ${good}`, -1), nb: n(`答错 ${bad}`, 0, 'accent'), nn: n(`不知道 ${100 - good - bad}`, 1.08, 'mute') };
   };
-  const A = model(S.cx - S.w * .25, '旧模型', 'o4-mini', 24, 75), B = model(S.cx + S.w * .25, '新模型', 'gpt-5-thinking-mini', 22, 26);
+  const A = model(portrait ? S.cx : S.cx - S.w * .25, portrait ? S.y + S.h * .24 : mid, '旧模型', 'o4-mini', 24, 75), B = model(portrait ? S.cx : S.cx + S.w * .25, portrait ? S.y + S.h * .71 : mid, '新模型', 'gpt-5-thinking-mini', 22, 26);
   fade([A.base, A.t, A.s], at('e1', '同一套'), { gap: .08 }); fade([B.base, B.t, B.s], at('e1', '新旧'), { gap: .08 });
-  fade(text('来源：OpenAI《Why language models hallucinate》，SimpleQA 评测，换算为每 100 题', { y: S.y + S.h - 8, size: 24, color: 'mute' }), at('e1'));
+  fade(text(`来源：OpenAI《Why language models hallucinate》${portrait ? '<br>' : '，'}SimpleQA 评测，换算为每 100 题`, { y: S.y + S.h - (portrait ? 20 : 8), size: 24, color: 'mute' }), at('e1'));
   pulse(A.base, at('e2')); fade(A.good, at('e2', '答对')); up(A.ng, at('e2', '答对')); draw(A.bad, at('e2', '答错'), { dur: .8, sound: 'thud' }); up(A.nb, at('e2', '答错')); up(A.nn, at('e2', '答错') + .7);
   up(B.nn, at('e3', '五十二')); pulse(B.base, at('e3', '五十二')); fade(B.good, at('e3', '答对')); up(B.ng, at('e3', '答对')); draw(B.bad, at('e3', '答错'), { dur: .8 }); up(B.nb, at('e3', '答错'));
   pulse([A.ng, B.ng], at('e4', '答对')); dim([A.good, B.good, A.ng, B.ng, A.nn, B.nn], at('e4', '可它'), .3); pulse([A.nb, B.nb], at('e4', '胡说'));
-  stamp(box('约 3 倍', { x: S.cx, y: cy, w: 260, h: 130, color: 'dark', size: 60 }), at('e4', '三倍'));
+  stamp(box('约 3 倍', { x: portrait ? S.cx + side / 2 + 115 : S.cx, y: portrait ? S.y + S.h * .24 : mid, w: portrait ? 200 : 260, h: 130, color: 'dark', size: 60 }), at('e4', '三倍'));
 });
 
 // 只改两行规则，蒙就不划算
@@ -74,6 +76,7 @@ scene('f', () => {
 scene('g', () => {
   transition('whip', { to: 'up' });
   const e = title('改不了考试，改<em>提问</em>', { size: 120 }); pop(e, at('g1')); grow(marker(e), at('g1', '改提问'));
+  up(icon('message-square-text', { y: S.cy + 210, size: 170 }), at('g1', '改提问'));
   clear(at('g2'));
   const c = chat([{ who: 'me', text: '不确定就说不知道，再附上出处。' }, { who: 'ai', name: 'AI', text: '这一点我不确定，请查原文。' }], { size: 50 });
   c.play([at('g2', '不确定'), end('g2') - .5]);
@@ -84,7 +87,7 @@ scene('g', () => {
 // 一句能带走的话
 scene('h', () => {
   transition('wipe', { color: 'dark' });
-  const [a, b, c] = cols(3, { from: S.cx - 620, to: S.cx + 620 }), y = S.cy;
-  pop(title('自信', { x: a.x, y, size: 190 }), at('h1', '自信')); pop(title('正确', { x: c.x, y, size: 190 }), at('h1', '对不对')); stamp(text('≠', { x: b.x, y, size: 220, color: 'accent', weight: 700 }), at('h1', '两回事'));
+  const [a, b, c] = cols(3, { from: S.cx - Math.min(620, S.w / 2), to: S.cx + Math.min(620, S.w / 2) }), y = S.cy, z = portrait ? 120 : 190;
+  pop(title('自信', { x: a.x, y, size: z }), at('h1', '自信')); pop(title('正确', { x: c.x, y, size: z }), at('h1', '对不对')); stamp(text('≠', { x: b.x, y, size: 220, color: 'accent', weight: 700 }), at('h1', '两回事'));
   up(text('记住一句话', { y: y - 210, size: 54, color: 'mute' }), at('h1'));
 });

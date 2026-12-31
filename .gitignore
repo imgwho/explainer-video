@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 build/
 *.mp4
+!demos/*.mp4
+封面/
+*.srt

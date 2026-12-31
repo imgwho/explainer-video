@@ -1,0 +1,3 @@
+/* 黑板：粉笔线，歪一点的手画方框 */
+:root{--bg:#8A6238;--card:#27463B;--ink:#F3EFE2;--warm:#8A4B3C;--cool:#2F6F79;--mute:#A9BCB0;--accent:#FFCF5C;--line:#4d6b60;--dark:#16291F;--onfill:#F8F4E8;--scheme:dark;
+--bw:4px;--radius:255px 18px 225px 18px/18px 225px 18px 255px;--pill:225px 40px 255px 40px/40px 255px 40px 225px;--lw:1.2;--motion:spring}

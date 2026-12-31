@@ -1,0 +1,6 @@
+/* 站酷快乐体标题 */
+@import "/_n/@fontsource/noto-sans-sc/400.css";
+@import "/_n/@fontsource/noto-sans-sc/500.css";
+@import "/_n/@fontsource/noto-sans-sc/700.css";
+@import "/_n/@fontsource/zcool-kuaile/400.css";
+:root{--serif:"ZCOOL KuaiLe","Noto Sans SC";--sans:"Noto Sans SC";--title-weight:400}

@@ -23,11 +23,13 @@ python SKILL/scripts/video.py customize brand/example me
 
 | 种类 | 形式 | 怎么替换 |
 |---|---|---|
+| `style` | `名称.json` | 一整套设计：指定下面各部件用哪一个，见 `style.md` |
 | `brand` | 文件夹 | 换掉里面的签名图（SVG 或透明底 PNG），改 `brand.json` |
-| `theme` | `名称.css` | 改颜色变量。`--warm` `--cool` 是两种强调底色，`--accent` 是警示色，深色主题要写 `--scheme:dark` |
-| `font` | 文件夹，含 `font.css` | 把字体文件放进文件夹，用 `@font-face` 引入（相对路径），并设 `--serif`（标题）和 `--sans`（正文） |
-| `frame` | `名称.js` | 外框、页眉。`defineFrame()` 返回内容区、出界线、字幕位置，照着 `card.js` 改 |
-| `captions` | `名称.js` | 字幕样式：`size` 字号、`style` 整行样式、`inner` 文字底框 |
+| `theme` | `名称.css` | 改颜色变量。`--warm` `--cool` 是两种强调底色，`--accent` 是警示色，深色主题要写 `--scheme:dark`。边框、圆角、阴影、线宽、动作性格也在这里，见 `style.md` |
+| `font` | 文件夹，含 `font.css` | 把字体文件放进文件夹，用 `@font-face` 引入（相对路径），并设 `--serif`（标题）和 `--sans`（正文）；需要下载 npm 字体包时加一个 `packages.json` |
+| `frame` | `名称.js` | 外框、页眉。`defineFrame()` 用 `layout({mx,my,side})` 算好内容区和字幕位置，照着 `grid.js` 改 |
+| `captions` | `名称.js` | 字幕样式：`size` 字号、`style` 整行样式、`inner` 文字底框、`key` 重点词颜色、`follow: true` 逐字点亮 |
+| `cover` | `名称.js` | 封面版式，照着 `shot.js` 改，在 `cover.layout` 里指定 |
 | `voice` | `名称.py` | 实现 `synth(text, out, opt, cache)`，把音频写到 out；可选 `prepare(opt, cache)`、`WORKERS` 并发数 |
 | `music` | 音频文件，或 `名称.py` | 直接放 mp3/wav 就行；py 实现 `make(total, sr)`。短于片长会循环 |
 | `sfx` | 文件夹，或 `名称.py` | 文件夹里放 `pop` `tick` `thud` `swish` 四个音频，缺哪个哪个就静音 |

@@ -1,0 +1,6 @@
+/* 全无衬线，标题用最粗的黑体 */
+@import "/_n/@fontsource/noto-sans-sc/400.css";
+@import "/_n/@fontsource/noto-sans-sc/500.css";
+@import "/_n/@fontsource/noto-sans-sc/700.css";
+@import "/_n/@fontsource/noto-sans-sc/900.css";
+:root{--serif:"Noto Sans SC";--sans:"Noto Sans SC";--title-weight:900}

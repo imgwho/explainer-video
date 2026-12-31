@@ -1,0 +1,7 @@
+/* 站酷小薇标题：清瘦、有书卷气 */
+@import "/_n/@fontsource/noto-sans-sc/400.css";
+@import "/_n/@fontsource/noto-sans-sc/500.css";
+@import "/_n/@fontsource/noto-sans-sc/700.css";
+@import "/_n/@fontsource/zcool-xiaowei/400.css";
+@import "/_n/lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+:root{--serif:"ZCOOL XiaoWei","Noto Serif SC";--sans:"LXGW WenKai","Noto Sans SC";--title-weight:400}

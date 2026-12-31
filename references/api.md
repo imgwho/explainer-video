@@ -18,7 +18,8 @@
 | `text(字,{x,y,size,max,serif,color,weight,align})` | 超过 `max` 自动缩小；`<br>` 换行，`<em>` 强调色；`align:'left'` 时 x 为左边缘；color 可用 `'mute'`、`'accent'` |
 | `title(字,{…})` | 大号宋体 |
 | `pill(字,{x,y,color,size})` | 圆角标签 |
-| `box(字,{x,y,w,h,color,size,sub,dashed,serif})` | 方框，字自动适配；`sub` 小字说明 |
+| `box(字,{x,y,w,h,color,size,sub,icon,dashed,serif})` | 方框，字自动适配；`sub` 小字说明 |
+| `icon('brain',{x,y,size,color,width})` | 线条图标，入场用 `pop` 或 `draw`（一笔画出）；`box` 里用 `icon:'brain'` 放在文字上方。名字用 `icons 英文关键词` 命令查 |
 | `image('a.png',{x,y,w,h,shadow})` | `assets/` 里的图，保持比例；同时给 w 和 h 时放进该范围 |
 | `code(['行1','行2'],{x,y,size})` | 深色代码块；`<b>` 橙、`<i>` 绿 |
 | `flow(['甲',{t:'乙',color:'warm',sub:'…'}],{y,h,gap})` | 流程，返回 `{boxes,links}`；竖屏自动竖排 |
@@ -85,13 +86,16 @@
 | 字段 | 默认 | 说明 |
 |---|---|---|
 | `size` | landscape | `landscape` 1920×1080、`portrait` 1080×1920、`card` 1080×1440 |
+| `style` | paper | 整套设计：`paper` `swiss` `pop` `chalk` `ink`，见 `style.md`；下面各项单独写会盖过它 |
+| `cover` | {} | `{title, sub, at, layout}`，at 填台词编号或秒数；不填就自动挑内容最丰富的一帧 |
+| `drift` | 0.035 | 每场镜头慢推的幅度，0 关闭，最大 0.1 |
 | `brand` | none | 签名和片尾 |
-| `theme` / `colors` | paper / {} | `paper` 暖米、`blue` 浅蓝、`night` 深色；colors 临时覆盖某个颜色，如 `{"warm":"#FFD9A8"}` |
+| `theme` / `colors` | paper / {} | `paper` 暖米、`blue` 浅蓝、`night` 深色，以及各风格的同名主题；colors 临时覆盖某个颜色，如 `{"warm":"#FFD9A8"}` |
 | `font` | noto | 字体 |
-| `frame` | card | `card` 卡片加页眉、`plain` 无边框加进度线 |
+| `frame` | card | `card` 卡片加页眉、`plain` 无边框加进度线、`grid` 网格、`sticker` 贴纸、`board` 黑板、`scroll` 留白 |
 | `transition` | push | 默认转场 |
 | `platform` | 竖屏 douyin，其余 none | `douyin` 让内容避开顶栏、右侧按钮和底部文案；不发短视频平台就写 `none`。预览里的红色区域就是会被挡住的地方，成片里没有 |
-| `captions` | plain | `plain`、`bar` 深色底条、`none` 不显示 |
+| `captions` | plain | `plain`、`bar` 深色底条、`karaoke` 念到哪亮到哪、`none` 不显示 |
 | `voice` | {"engine":"kokoro","speaker":60,"speed":1} | 只写数字等于指定 speaker |
 | `music` / `music_db` | soft / -41 | 组件名、项目内音频文件名或 `none`；数值越大越响 |
 | `sfx` | soft | 音效，`none` 关闭 |

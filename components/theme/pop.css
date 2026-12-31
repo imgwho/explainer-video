@@ -1,0 +1,3 @@
+/* 波普：高饱和、粗描边、硬阴影 */
+:root{--bg:#FFD23F;--card:#FFFDF5;--ink:#141414;--warm:#FF9EC4;--cool:#7FD8F0;--mute:#5a564c;--accent:#D81E3F;--line:#d8cfae;--dark:#141414;--onfill:#141414;--scheme:light;
+--bw:6px;--radius:16px;--shadow:10px 10px 0 #141414;--lw:1.7;--motion:spring}

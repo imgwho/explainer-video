@@ -1,0 +1,7 @@
+/* 霞鹜文楷：手写楷体感 */
+@import "/_n/@fontsource/noto-sans-sc/400.css";
+@import "/_n/@fontsource/noto-sans-sc/500.css";
+@import "/_n/@fontsource/noto-sans-sc/700.css";
+@import "/_n/lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+@import "/_n/lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+:root{--serif:"LXGW WenKai","Noto Sans SC";--sans:"LXGW WenKai","Noto Sans SC"}
