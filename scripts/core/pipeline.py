@@ -87,7 +87,7 @@ def timing(P,s,lines):
         t+=d+(l['gap'] if l['gap'] is not None else s.get('gap',.27))
     W,H=SIZES[s['size']];br=s['_brand'];o=br.get('outro');od=float(o.get('seconds',2.6)) if o else 0
     D=dict(lines=L,caps=caps,body=round(t+(.5 if o else 1.6),2),W=W,H=H,scenes=[dict(id=x['id'],name=x['name']) for x in s['scenes']],title=s['title'],colors=s['colors'],
-           brand=dict(br,name=s['brand']),**{k:s[k] for k in('theme','font','frame','captions')})
+           brand=dict(br,name=s['brand']),**{k:s[k] for k in('theme','font','frame','captions','transition')})
     D['total']=round(D['body']+od,2);write_json(P/'build/time.json',D)
     f=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,round(t*1000)%1000)
     (P/'build/out.srt').write_text('\n'.join(f'{i+1}\n{f(a)} --> {f(b)}\n{c}\n' for i,(a,b,c) in enumerate(caps)),encoding='utf-8')

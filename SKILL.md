@@ -57,6 +57,8 @@ scene('a', () => {
   clear(at('a2'));                     // 第二句开始前清场
 });
 ```
+场景之间想好怎么过（`carry` / `transition`），对比、时间线、趋势、讲截图、拆结构优先用成品画面，并给全片设计至少一个记忆点。
+
 每个场景先在注释里写一句“这一幕要让人看懂什么”，再写代码。画面演示台词的意思，不要把字幕原样再写一遍大字。
 
 ### 5. 检查、看图、修正
@@ -89,7 +91,7 @@ python SKILL/scripts/video.py render P
 ## 常见调整
 | 用户说 | 做法 |
 |---|---|
-| 换签名、片尾、配色、字体、边框、字幕样式、配音引擎、配乐、音效 | 都是组件，读 `references/components.md`，不要改 `engine/` |
+| 换签名、片尾、配色、字体、边框、字幕样式、转场、配音引擎、配乐、音效 | 都是组件，读 `references/components.md`，不要改 `engine/` |
 | 换音色 / 语速 | `"voice": {"speaker": 20, "speed": 1.1}`（女声 3–57，男声 58–102），重跑 voice、render |
 | 用自己的声音 | 逐句录音存为 `P/recordings/a1.wav`（mp3、m4a 也行），重跑 voice；没录的句子仍用合成音 |
 | 换画幅 | 改 `size`，重跑 voice，再按 check 和 preview 调整布局 |

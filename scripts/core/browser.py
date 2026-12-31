@@ -45,6 +45,7 @@ def serve(P):
             if u == '/assets.json':
                 d = P / 'assets'; b = json.dumps(sorted(f.name for f in d.iterdir() if f.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif')) if d.is_dir() else []).encode()
             elif u == '/elements.json': b = json.dumps(sorted(listing('elements', P))).encode()
+            elif u == '/transitions.json': b = json.dumps(sorted(listing('transition', P))).encode()
             else:
                 f = resolve(P, u); b = f.read_bytes() if f else b''; code = 200 if f else 404; t = MIME.get(f.suffix.lower(), 'application/octet-stream') if f else 'text/plain'
             try:

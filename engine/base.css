@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0}body{background:var(--bg);overflow:hidden;font-family:var(--sans),sans-serif;color:var(--ink)}
 #frame>*{position:absolute}#cap{position:absolute;text-align:center;white-space:nowrap}#cap span{display:inline-block}#cap span:empty{visibility:hidden}
-.sc{position:absolute;inset:0;visibility:hidden}.o{position:absolute}
+#root{position:absolute;inset:0}.tr{position:absolute;inset:0;visibility:hidden}.sc{position:absolute;inset:0}.o{position:absolute}
 .tx{white-space:nowrap;text-align:center;line-height:1.35}.serif{font-family:var(--serif),serif;font-weight:700}
 .bx{border:3.5px solid var(--ink);border-radius:20px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dash{border-style:dashed;border-color:var(--mute);color:var(--mute);background:none}

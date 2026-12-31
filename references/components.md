@@ -32,6 +32,7 @@ python SKILL/scripts/video.py customize brand/example me
 | `music` | 音频文件，或 `名称.py` | 直接放 mp3/wav 就行；py 实现 `make(total, sr)`。短于片长会循环 |
 | `sfx` | 文件夹，或 `名称.py` | 文件夹里放 `pop` `tick` `thud` `swish` 四个音频，缺哪个哪个就静音 |
 | `elements` | `名称.js` | 自制图形。写一个全局函数，内部用 `box()`、`svg()` 等拼装并返回元素；会自动载入，场景里直接调用 |
+| `transition` | `名称.js` | 场景怎么切换。`defineTransition('名称', ({tl,from,to,t,W,H,opt,layer})=>{…})`，from 在 t 前离场、to 从 t 开始进场，照着 `push.js` 改；场景里 `transition('名称')` 使用 |
 
 ### brand.json
 ```json

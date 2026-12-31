@@ -43,6 +43,26 @@
 
 `count` 只滚动数字，元素本身仍要先出现，且初始文字要和最终一样宽：`const n=title('100%'); pop(n,t); count(n,t,{to:100,fmt:v=>Math.round(v)+'%'})`。
 
+## 成品画面
+打磨好的整套画面，自带编排，横竖屏自动换排法。先看内容适不适合套用，适合就优先用它，不要自己用方框拼。时间参数都用 `at(...)`。
+
+| 用在 | 写法 |
+|---|---|
+| 两方对比 | `versus({title,color,points:[…]}, {…}, {mid:'VS'})` → `.play({a:t, b:t, mid, pa, pb})`（pa、pb 是要点的开始时间或时间数组），`.win('a', t)` 压暗输的一方 |
+| 历史、阶段 | `timeline([{t:'1994',text:'…',color}, …]).play([t1,t2,…])`，走到哪亮到哪；`.end(t)` 全部点亮。3–5 个节点 |
+| 数据趋势 | `lineChart([{name,data,color}], {labels,fmt,source,min,max}).play({axis:t, line:t, dur})`。真实数据必须填 source |
+| 截图讲解 | `spotlight(img, [{region:[左,上,宽,高], label, side:'left'|'right'|'top'|'bottom'}, …]).play([t1,t2], 结束时间)`，压暗其余部分，一处接一处讲 |
+| 拆开看里面 | `layers([{t,sub,color}, …]).play({show:t, open:t, each:[…]})`，一叠薄片拉开后逐层点名；`.only(i, t)` 只留第 i 层。2–4 层 |
+
+竖屏里 spotlight 的 label 放 `top` 或 `bottom`，左右通常不够宽。
+
+## 镜头与转场
+- `focus(el, t, {scale, region, dur})` 镜头推近，`unfocus(t)` 拉回。只在“关键就在这一小块”时用；推近后画面边上的内容会被裁掉，先用 preview 看一眼。
+- `transition(名称, 选项)` 写在场景里，决定**这一场怎么进来**；不写就用 script.json 的 `transition`（默认 push）。第一场不用写。
+  - `push` 推穿，往深处走；`whip` 甩镜，换个话题，`{to:'left'|'right'|'up'|'down'}`；`wipe` 色块换幕，留给大转折，`{color:'warm'|'cool'|'dark'}`；`fade` 淡出淡入。
+- `keep('名字', el)` + 下一场 `carry('名字', 新el)`：**带着元素过场**，同一个东西移过去、变大小。用了 carry 就不要再写 transition。两边长宽比保持一致，否则过场途中会变形。上一场结束时它必须还在画面上。
+- `here(el)`：元素随转场一起进来。用 push、whip、wipe 的场景，第一样东西用它，否则转场中途是空的。
+
 高级用法：全局 `tl` 是 GSAP 时间线，可直接 `tl.to(el,{…},at(…))`。不要用 setTimeout、CSS animation 或 Math.random，它们会让逐帧渲染的结果错乱。
 
 ## script.json 可选项
@@ -55,6 +75,7 @@
 | `theme` / `colors` | paper / {} | `paper` 暖米、`blue` 浅蓝、`night` 深色；colors 临时覆盖某个颜色，如 `{"warm":"#FFD9A8"}` |
 | `font` | noto | 字体 |
 | `frame` | card | `card` 卡片加页眉、`plain` 无边框加进度线 |
+| `transition` | push | 默认转场 |
 | `captions` | plain | `plain`、`bar` 深色底条、`none` 不显示 |
 | `voice` | {"engine":"kokoro","speaker":60,"speed":1} | 只写数字等于指定 speaker |
 | `music` / `music_db` | soft / -41 | 组件名、项目内音频文件名或 `none`；数值越大越响 |

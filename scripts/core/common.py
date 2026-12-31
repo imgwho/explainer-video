@@ -7,8 +7,8 @@ USER = Path(os.environ.get('EXPLAINER_HOME') or Path.home() / '.explainer-video'
 SIZES = {'landscape': (1920, 1080), 'portrait': (1080, 1920), 'card': (1080, 1440)}
 # 组件种类 → 文件形式（按顺序查找；'' 表示文件夹）
 KINDS = {'brand': [''], 'theme': ['.css'], 'font': [''], 'frame': ['.js'], 'captions': ['.js'], 'voice': ['.py'],
-         'music': ['.py', '.mp3', '.wav', '.m4a', '.ogg', '.flac'], 'sfx': ['.py', ''], 'elements': ['.js']}
-DEFAULTS = dict(size='landscape', brand='none', theme='paper', font='noto', frame='card', captions='plain', voice={'engine': 'kokoro'},
+         'music': ['.py', '.mp3', '.wav', '.m4a', '.ogg', '.flac'], 'sfx': ['.py', ''], 'elements': ['.js'], 'transition': ['.js']}
+DEFAULTS = dict(size='landscape', brand='none', theme='paper', font='noto', frame='card', captions='plain', transition='push', voice={'engine': 'kokoro'},
                 music='soft', sfx='soft', music_db=-41, gap=.27, colors={}, title='')
 
 class Fail(Exception): pass
