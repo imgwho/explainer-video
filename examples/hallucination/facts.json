@@ -1,0 +1,8 @@
+[
+  {"claim": "研究者问自己的博士论文题目，聊天机器人给出三个不同答案，没有一个对", "source": "OpenAI《Why language models hallucinate》，2025-09-05，https://openai.com/index/why-language-models-hallucinate/", "ok": false},
+  {"claim": "很多评测只看准确率：答对一分（1 分），答错零分、空着零分（0 分），等于奖励猜测", "source": "Kalai 等，arXiv 2509.04664 摘要；试卷为类比", "ok": false},
+  {"claim": "一百（100）道题里，旧模型 o4-mini 答对 24（二十四）、答错 75（七十五）、不答 1；新模型 gpt-5-thinking-mini 答对 22（二十二）、答错 26（二十六）、不答 52（五十二）。原数据是百分比，片中换算成每 100 题", "source": "同上 OpenAI 文章，SimpleQA 评测，引自 GPT-5 System Card", "ok": false},
+  {"claim": "差不多三倍（3 倍）", "source": "由上一条算出：75 ÷ 26 ≈ 2.9", "ok": false},
+  {"claim": "建议答错倒扣分、承认不确定给部分分", "source": "同上 OpenAI 文章的建议", "ok": false},
+  {"claim": "聊天画面", "source": "示意，非真实对话截图", "ok": false}
+]

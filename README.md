@@ -8,7 +8,7 @@ Windows、macOS、Linux 通用，只需要 [Python](https://www.python.org/downl
 把整个文件夹放进 AI 工具的 skill 目录，例如 Claude Code 的 `~/.claude/skills/explainer-video`。其他能运行命令的 AI，让它先读 `SKILL.md` 即可。
 
 ```bash
-git clone https://github.com/imgwho/explainer-video.git ~/.claude/skills/explainer-video
+git clone --depth 1 https://github.com/imgwho/explainer-video.git ~/.claude/skills/explainer-video
 ```
 
 然后对 AI 说：
@@ -40,6 +40,16 @@ python scripts/video.py customize brand/example me
 - **转场**：推穿、甩镜、色块换幕、淡入淡出、放大穿入、翻面、圆形展开、长镜头平移，以及带着元素过场、形状变形
 - **竖屏**默认避开抖音的顶栏、右侧按钮和底部文案（按常见界面估算）
 
+## 效果
+| 片子 | 时长 | 看什么 | 源文件 |
+|---|---|---|---|
+| [AI 为什么会一本正经地胡说](https://github.com/imgwho/explainer-video/blob/demos/ai-hallucination.mp4) | 1:58 | 完整科普片，主要用成品画面和转场搭成 | `examples/hallucination/` |
+| [二维码缺一角，为什么还能扫](https://github.com/imgwho/explainer-video/blob/demos/qrcode.mp4) | 1:15 | 完整科普片，专门画的机制演示 | `examples/qrcode/` |
+| [新画面一览（横屏）](https://github.com/imgwho/explainer-video/blob/demos/gallery-landscape.mp4) | 1:50 | 逐个展示画面和转场，数据为示意 | `examples/gallery/` |
+| [新画面一览（竖屏）](https://github.com/imgwho/explainer-video/blob/demos/gallery-portrait.mp4) | 1:50 | 同一份代码改成竖屏 | 同上，`size` 改为 `portrait` |
+
+视频放在单独的 [demos 分支](https://github.com/imgwho/explainer-video/tree/demos)，安装时不会下载。
+
 ## 目录
 | 路径 | 内容 |
 |---|---|
@@ -48,7 +58,7 @@ python scripts/video.py customize brand/example me
 | `components/` | 可替换的部分 |
 | `engine/` | 动画引擎和自动检查 |
 | `scripts/` | 命令行工具 |
-| `examples/qrcode/` | 完整示例 |
+| `examples/` | 三个示例：`qrcode`、`hallucination`、`gallery`（每种画面怎么写） |
 
 ## 网络不好时
 | 环境变量 | 作用 |

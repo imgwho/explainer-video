@@ -55,7 +55,7 @@
 | 一个惊人的数 | `bigNumber(97, {unit:'%', label, ref:'相当于……', source, fmt}).play({t, ref:t})`，ref 是能感受到的参照 |
 | 误解与真相 | `mythFact('误解', '真相', {labels:['你以为','其实']}).play({myth:t, wrong:t, fact:t})`，盖叉后翻面 |
 | 问答、误会 | `chat([{who:'me',text}, {who:'ai',text,name:'AI'}]).play([t1,t2,…])`，带“正在输入”，放不下自动上滚；默认标“示意对话”，真实记录才写 `{note:''}` |
-| 改了哪一行 | `codeDiff(['不变', {del:'旧'}, {add:'新'}], {title:'文件名'}).play({show:t, del:t, add:t})`，代码和提示词都行，8 行以内 |
+| 改了哪一行 | `codeDiff(['不变', {del:'旧'}, {add:'新'}], {title:'文件名'}).play({show:t, del:t, add:t})`，代码和提示词都行，8 行以内；del、add 可以给时间数组，逐行跟着台词出现 |
 | 循环 | `const c = cycle(['甲','乙','丙'], {center:'越滚越大'}); c.play([t1,t2,t3]); c.run(t, {turns:2, dur:3})`，3–5 个节点 |
 | 逐步筛掉 | `funnel([{t,value,show}, …], {source}).play([t1,t2,…])`，3–5 层 |
 | 一百人里有几个 | `people(37, {label, source}).play({show:t, count:t})` |

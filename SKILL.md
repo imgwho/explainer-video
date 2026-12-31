@@ -55,7 +55,7 @@ python SKILL/scripts/video.py voice P
 它会配音、量时长、排字幕并报告总长。时长不合适就改台词再跑，只会重新合成改过的句子。先定稿台词再做画面，因为动效要挂在台词上。
 
 ### 4. 设计动效，写 `P/scenes.js`
-先读 `references/motion.md`（什么意思配什么动作）和 `references/api.md`（全部函数）；没用过这个引擎就再看一遍 `examples/qrcode/scenes.js`。
+先读 `references/motion.md`（什么意思配什么动作）和 `references/api.md`（全部函数）；没用过这个引擎就再看一遍 `examples/qrcode/scenes.js`；用成品画面时照着 `examples/gallery/scenes.js` 写，整片怎么搭看 `examples/hallucination/`。
 
 ```js
 scene('a', () => {
