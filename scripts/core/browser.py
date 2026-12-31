@@ -53,17 +53,22 @@ def serve(P):
             try:
                 self.send_response(code); self.send_header('Content-Type', t); self.send_header('Content-Length', str(len(b))); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(b)
             except OSError: pass
-    s = ThreadingHTTPServer(('127.0.0.1', 0), H); s.daemon_threads = True; threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 256; daemon_threads = True   # 默认只排 5 个连接，多个渲染进程同时打开页面时 Windows 会直接拒绝
+    s = Server(('127.0.0.1', 0), H); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 
-def open_page(pw, port, W, H):
-    b = launch(pw); p = b.new_page(viewport={'width': W, 'height': H}); p.set_default_timeout(60000); errs = []
+def open_page(pw, port, W, H, tries=3):
+    b = launch(pw); p = b.new_page(viewport={'width': W, 'height': H}); p.set_default_timeout(60000); errs = []; lost = []
+    p.on('requestfailed', lambda q: lost.append(q.url))
     p.on('pageerror', lambda e: errs.append(str(getattr(e, 'stack', None) or e)))
     p.goto(f'http://127.0.0.1:{port}/_e/index.html')
     for _ in range(300):
         if errs or p.evaluate('!!window.ready'): break
         p.wait_for_timeout(100)
     if errs or not p.evaluate('!!window.ready'):
-        b.close(); die('画面代码出错：' + ('\n'.join(re.sub(r'http://127[^/]*/', '', '\n'.join(e.split('\n')[:3])) for e in errs) or '加载超时'))
+        b.close()
+        if lost and tries > 1: return open_page(pw, port, W, H, tries - 1)   # 文件没载入成功，不是代码的错，重开一次
+        die('画面代码出错：' + ('\n'.join(re.sub(r'http://127[^/]*/', '', '\n'.join(e.split('\n')[:3])) for e in errs) or '加载超时'))
     return b, p
 def session(fn):
     @functools.wraps(fn)
