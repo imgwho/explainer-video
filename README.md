@@ -64,7 +64,7 @@ python scripts/video.py customize brand/example me
 | 路径 | 内容 |
 |---|---|
 | `SKILL.md` | 给 AI 的工作流程 |
-| `references/` | 讲述方法、设计风格、动效对照表、函数手册、组件说明 |
+| `references/` | 讲述方法、讲述结构库（22 种结构）、设计风格、动效对照表、函数手册、组件说明 |
 | `components/` | 可替换的部分 |
 | `engine/` | 动画引擎和自动检查 |
 | `scripts/` | 命令行工具 |
