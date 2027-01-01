@@ -26,7 +26,7 @@ python SKILL/scripts/video.py setup
 python SKILL/scripts/video.py init P
 python SKILL/scripts/video.py components P
 ```
-`components` 列出可用的风格、签名、字体等组件。自带五套设计风格（`style`：paper、swiss、pop、chalk、ink），按内容气质选一套；用户给了参考图或品牌规范，就按 `references/style.md` 做一套他自己的。用户若已有个人签名或默认设置（`~/.explainer-video/`），会自动生效，不要覆盖它。
+`components` 列出可用的风格、签名、字体等组件。自带六套设计风格（`style`：paper、swiss、pop、chalk、ink、alert），按内容气质选一套；用户给了参考图或品牌规范，就按 `references/style.md` 做一套他自己的。用户若已有个人签名或默认设置（`~/.explainer-video/`），会自动生效，不要覆盖它。
 
 要用的图片放进 `P/assets/`，先裁好（一图一物）。
 

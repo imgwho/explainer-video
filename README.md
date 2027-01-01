@@ -29,10 +29,10 @@ python scripts/video.py render demo
 ```
 `sample` 先出前 30 秒样片；`render` 出整片，以后只重画改过的场景，并自动生成三种尺寸的封面；`render demo --size landscape,portrait` 一次导出多个尺寸；`facts` 列出片中数字和出处。
 
-## 五套设计风格
-同一份代码，改一个词就换一整套配色、字体、线条、外框和动作性格：`paper` 暖米卡片、`swiss` 现代极简、`pop` 波普、`chalk` 黑板、`ink` 水墨留白。
+## 六套设计风格
+同一份代码，改一个词就换一整套配色、字体、线条、外框和动作性格：`paper` 暖米卡片、`swiss` 现代极简、`pop` 波普、`chalk` 黑板、`ink` 水墨留白、`alert` 防骗警示。
 
-![五套风格对比](demos/styles.jpg)
+![风格对比](demos/styles.jpg)
 
 ```bash
 python scripts/video.py styles demo

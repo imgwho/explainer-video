@@ -43,7 +43,7 @@ function cross(x,y,r=30){return svg(`<circle cx=${x} cy=${y} r=${r} fill="var(--
 // 圈出元素；region=[左,上,宽,高] 用 0–1 表示元素内的局部
 function ring(e,{region=[0,0,1,1],pad=8,color:c='accent'}={}){const b=e.b,x=b.x-b.w/2+b.w*region[0]-pad,y=b.y-b.h/2+b.h*region[1]-pad,w=b.w*region[2]+2*pad,h=b.h*region[3]+2*pad;return svg(`<rect x=${x} y=${y} width=${w} height=${h} rx=16 stroke="${col(c)}" stroke-width=6 />`,{x:x+w/2,y:y+h/2,w,h})}
 function strike(e,{color:c='accent'}={}){const b=e.b;return svg(`<path d="M${b.x-b.w/2-16} ${b.y+4}H${b.x+b.w/2+16}" stroke="${col(c)}" stroke-width=9 />`,b)}
-function marker(e,{color:c='warm'}={}){const b=e.b,m=mk('','',{width:Math.min(b.w+30,2*Math.min(b.x-S.x,S.x+S.w-b.x)-6)+'px',height:b.h*.55+'px',background:col(c),borderRadius:'12px',transformOrigin:'left'});cur.insertBefore(m,e);place(m,b.x,b.y+b.h*.14);m.grow='x';return m}
+function marker(e,{color:c='warm'}={}){const b=e.b,m=mk('','',{width:Math.min(b.w+30,2*Math.min(b.x-S.x,S.x+S.w-b.x)-6)+'px',height:b.h*.55+'px',background:`color-mix(in srgb,${col(c)} var(--marker-mix,100%),transparent)`,borderRadius:'12px',transformOrigin:'left'});cur.insertBefore(m,e);place(m,b.x,b.y+b.h*.14);m.grow='x';return m}
 // ---- 排版
 const cols=(n,{from=S.x,to=S.x+S.w,gap=40}={})=>{const w=(to-from-gap*(n-1))/n;return Array.from({length:n},(_,i)=>({x:from+w/2+i*(w+gap),w}))};
 const rows=(n,{from=S.y,to=S.y+S.h,gap=36}={})=>{const h=(to-from-gap*(n-1))/n;return Array.from({length:n},(_,i)=>({y:from+h/2+i*(h+gap),h}))};

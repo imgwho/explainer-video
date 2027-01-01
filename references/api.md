@@ -86,7 +86,7 @@
 | 字段 | 默认 | 说明 |
 |---|---|---|
 | `size` | landscape | `landscape` 1920×1080、`portrait` 1080×1920、`card` 1080×1440 |
-| `style` | paper | 整套设计：`paper` `swiss` `pop` `chalk` `ink`，见 `style.md`；下面各项单独写会盖过它 |
+| `style` | paper | 整套设计：`paper` `swiss` `pop` `chalk` `ink` `alert`，见 `style.md`；下面各项单独写会盖过它 |
 | `cover` | {} | `{title, sub, at, layout}`，at 填台词编号或秒数；不填就自动挑内容最丰富的一帧 |
 | `drift` | 0.035 | 每场镜头慢推的幅度，0 关闭，最大 0.1 |
 | `brand` | none | 签名和片尾 |
