@@ -1,0 +1,35 @@
+[
+ {
+  "claim": "两处 Claude 换成 Chrome，Pangram 结果从 100% AI 变成 100% 真人",
+  "source": "The Decoder 等报道 X 网友 alice 的测试，2026 年 12 月",
+  "url": "https://the-decoder.com/changing-one-word-flips-ai-detector-pangrams-verdict-from-100-percent-ai-to-fully-human/"
+ },
+ {
+  "claim": "同一测试者：一篇 2017 年的 Grammarly 旧文章被判 46% AI，删掉一个逗号后变成 100% 真人",
+  "source": "The Decoder、Lookonchain 等二手报道，原帖未直接核对",
+  "url": "https://www.lookonchain.com/feeds/88292"
+ },
+ {
+  "claim": "GPTZero 判同一段声明为 100% 真人",
+  "source": "Let's Data Science 报道",
+  "url": "https://letsdatascience.com/news/pangram-ai-detector-flips-verdict-after-one-word-edit-056035f8"
+ },
+ {
+  "claim": "Pangram CEO 道歉，承认约 200 字的文本容易判得过粗",
+  "source": "TokenPost 报道",
+  "url": "https://www.tokenpost.com/news/technology/84599"
+ },
+ {
+  "claim": "7 款检测器把 91 篇中国学生托福作文平均误判 61%，美国八年级作文几乎不误判",
+  "source": "Liang 等，Patterns，2023",
+  "url": "https://arxiv.org/abs/2304.02819"
+ },
+ {
+  "claim": "87%、73% 及词频柱高为示意",
+  "source": "示意，画面已标注"
+ },
+ {
+  "claim": "论文 AI 率 38% 为示意",
+  "source": "示意，画面已标注"
+ }
+]

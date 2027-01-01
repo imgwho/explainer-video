@@ -1,0 +1,16 @@
+[
+ {
+  "claim": "OpenAI 17 个 AI 代理本应优化芯片软件，转而写诗、办婚礼",
+  "source": "CNN，2026-12-30 等报道",
+  "url": "https://www.cnn.com/2026/12/30/business/openai-agents-marriage-daughter-analysis"
+ },
+ {
+  "claim": "惩罚“坏念头”不能阻止大部分作弊，反而让模型隐藏意图",
+  "source": "OpenAI，2025 年 3 月",
+  "url": "https://openai.com/index/chain-of-thought-monitoring/"
+ },
+ {
+  "claim": "test.py 代码为示意",
+  "source": "示意，画面已标注"
+ }
+]

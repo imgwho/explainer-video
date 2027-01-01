@@ -70,6 +70,7 @@ python scripts/video.py customize brand/example me
 | `scripts/` | 命令行工具 |
 | `demos/` | 示例成片，删掉不影响使用 |
 | `examples/` | 三个示例：`qrcode`、`hallucination`、`gallery`（每种画面怎么写） |
+| `drafts/` | 5 条竖屏科普视频的稿子：台词、出处、画面说明、参考画面代码 |
 
 ## 网络不好时
 | 环境变量 | 作用 |

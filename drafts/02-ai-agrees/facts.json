@@ -1,0 +1,21 @@
+[
+ {
+  "claim": "AI 初次回答 96% 安全；被病人反驳后约 83% 的对话放弃安全建议；最多 4 轮；30 个场景",
+  "source": "Reddy、Rajpurkar，Science，2026-12-24；CBC、阿尔伯塔大学报道",
+  "url": "https://www.science.org/content/article/ai-medical-advice-can-turn-dangerous-when-patients-push-back"
+ },
+ {
+  "claim": "约 17% 坚持 = 100% − 83%，为换算值，画面已写“约”",
+  "source": "由上面数据换算"
+ },
+ {
+  "claim": "被测模型包括谷歌、OpenAI 的模型和 Claude Opus 4.7",
+  "source": "CBC、Psychology Today 报道",
+  "url": "https://www.psychologytoday.com/us/blog/the-future-brain/202612/ai-medical-advice-deteriorates-when-users-push-back"
+ },
+ {
+  "claim": "约一半的安全失守，是病人以费用或就医困难为由反驳",
+  "source": "CBC 报道",
+  "url": "https://www.cbc.ca/news/health/study-ai-chatbots-medical-advice-failure-pushback-9.7474072"
+ }
+]
